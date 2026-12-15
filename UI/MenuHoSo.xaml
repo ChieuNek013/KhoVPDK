@@ -1,0 +1,78 @@
+<Window x:Class="UI.MenuHoSo"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:UI"
+        mc:Ignorable="d"
+        Title="ContextMenu" Height="450" Width="240">
+    <Grid>
+        <!-- Khung chứa Menu -->
+        <Border BorderBrush="#E0E0E0" BorderThickness="1" Background="White" Width="220" CornerRadius="2">
+            <StackPanel>
+
+                <!-- HEADER MENU: Số hồ sơ, tên hồ sơ -->
+                <Border Background="#F0F6FF" Padding="10,8" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+                    <Grid>
+                        <StackPanel >
+                            <TextBlock Text="Số hồ sơ: " FontSize="13" FontWeight="SemiBold" Foreground="#1E395B" />
+                            <TextBlock Text="Tên hồ sơ: " FontSize="13" FontWeight="SemiBold" Foreground="#1E395B" />
+                        </StackPanel>
+                    </Grid>
+                    
+                </Border>
+
+                <!-- DANH SÁCH MENU ITEMS -->
+                <StackPanel Margin="0,5">
+
+                    <!-- Item 1: Xem chi tiết -->
+                    <Button Style="{StaticResource CustomFlatButtonMenu}" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Padding="10,6" Cursor="Hand">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="ⓘ" Width="20" Foreground="#6086A6" TextAlignment="Center" FontSize="14"/>
+                            <TextBlock Text="Xem chi tiết hồ sơ" Margin="5,0,0,0" VerticalAlignment="Center" Foreground="#333333"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Item 2: Chỉnh sửa -->
+                    <Button Style="{StaticResource CustomFlatButtonMenu}" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Padding="10,6" Cursor="Hand">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="✎" Width="20" Foreground="#6086A6" TextAlignment="Center" FontSize="14"/>
+                            <TextBlock Text="Chỉnh sửa hồ sơ" Margin="5,0,0,0" VerticalAlignment="Center" Foreground="#333333"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Đường kẻ phân cách (Separator) -->
+                    <Separator Margin="10,5" Background="#EEEEEE"/>
+
+                    <!-- Item 3: Cho mượn -->
+                    <Button Style="{StaticResource CustomFlatButtonMenu}" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Padding="10,6" Cursor="Hand">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⊕" Width="20" Foreground="#B48252" TextAlignment="Center" FontSize="14"/>
+                            <TextBlock Text="Cho mượn hồ sơ" Margin="5,0,0,0" VerticalAlignment="Center" Foreground="#333333"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Item 4:  Cập Nhập hồ sơ -->
+                    <Button Style="{StaticResource CustomFlatButtonMenu}" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Padding="10,6" Cursor="Hand">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⬇" Width="20" Foreground="#6086A6" TextAlignment="Center" FontSize="14"/>
+                            <TextBlock Text="Cập nhật hồ sơ" Margin="5,0,0,0" VerticalAlignment="Center" Foreground="#333333"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Đường kẻ phân cách -->
+                    <Separator Margin="10,5" Background="#EEEEEE"/>
+
+                    <!-- Item 5: Xóa bỏ -->
+                    <Button Style="{StaticResource CustomFlatButtonMenu}" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Padding="10,6" Cursor="Hand">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🗑" Width="20" Foreground="#D83B01" TextAlignment="Center" FontSize="14"/>
+                            <TextBlock Text="Xóa bỏ hồ sơ" Margin="5,0,0,0" VerticalAlignment="Center" Foreground="#D83B01" />
+                        </StackPanel>
+                    </Button>
+
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

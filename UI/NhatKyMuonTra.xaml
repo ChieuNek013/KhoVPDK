@@ -1,0 +1,99 @@
+﻿<UserControl x:Class="UI.NhatKyMuonTra"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Background="White">
+
+    <UserControl.Resources>
+        <!-- Nhãn trạng thái trên mỗi dòng: mặc định "Đang mượn" (vàng), DaTra = True thì xanh -->
+        <Style x:Key="NhanTrangThai" TargetType="Border">
+            <Setter Property="Padding" Value="10,3"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Background" Value="#FFFBEB"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding DaTra}" Value="True">
+                    <Setter Property="Background" Value="#F0FDF4"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ChuTrangThai" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#92400E"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding DaTra}" Value="True">
+                    <Setter Property="Foreground" Value="#166534"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Một lần mượn: bấm vào để xem thông tin mượn trả -->
+        <DataTemplate x:Key="DongNhatKy">
+            <Border Margin="0,0,0,8" Padding="12" Cursor="Hand" Background="White"
+                    BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="6"
+                    ToolTip="Bấm để xem thông tin mượn trả"
+                    MouseLeftButtonUp="Phieu_Click">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding NguoiMuon}" FontWeight="Bold" FontSize="14"/>
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,4,0,0">
+                        <Run Text="Ngày mượn: "/><Run Text="{Binding NgayMuonText, Mode=OneWay}" FontWeight="SemiBold"/>
+                        <Run Text="  →  Ngày trả: "/><Run Text="{Binding NgayTraText, Mode=OneWay}" FontWeight="SemiBold"/>
+                        <Run Text="  ·  " Foreground="#9CA3AF"/><Run Text="{Binding SoNgayText, Mode=OneWay}" Foreground="#6B7280"/>
+                    </TextBlock>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,4,0,0"
+                               Text="{Binding NoiDungText}" Foreground="#6B7280" TextWrapping="Wrap"/>
+
+                    <Border Grid.RowSpan="3" Grid.Column="1" Style="{StaticResource NhanTrangThai}">
+                        <TextBlock Text="{Binding TrangThaiText}" Style="{StaticResource ChuTrangThai}"/>
+                    </Border>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Tình trạng hiện tại của hồ sơ (màu + chữ được gán trong code: HienTrangThai) -->
+        <Border x:Name="bdTrangThai" Grid.Row="0" Background="#F0FDF4" BorderBrush="#BBF7D0"
+                BorderThickness="1" CornerRadius="6" Padding="12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap">
+                    <Run x:Name="runTieuDe" Text="Hồ sơ đang trong kho" FontWeight="Bold"/>
+                    <Run x:Name="runChiTiet" Text=""/>
+                </TextBlock>
+
+                <Button x:Name="btnGhiNhanTra" Grid.Column="1" Content="Ghi nhận trả"
+                        Style="{StaticResource CustomFlatButtonPrimary}" Margin="10,0,0,0"
+                        Visibility="Collapsed" Click="BtnGhiNhanTra_Click"/>
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="2">
+            <TextBlock x:Name="tbTrong" Text="Hồ sơ này chưa từng được mượn."
+                       Foreground="#6B7280" Margin="4,4,0,0" Visibility="Collapsed"/>
+            <ItemsControl x:Name="icNhatKy" ItemTemplate="{StaticResource DongNhatKy}"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

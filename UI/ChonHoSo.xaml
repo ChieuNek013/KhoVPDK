@@ -1,0 +1,235 @@
+<UserControl x:Class="UI.ChonHoSo"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:UI"
+        mc:Ignorable="d"
+       Height="auto" Width="auto">
+    <UserControl.Resources>
+        <!-- Bảng màu nền và text -->
+        
+        <SolidColorBrush x:Key="TextMain" Color="#0f172a"/>
+        <SolidColorBrush x:Key="TextSecondary" Color="#64748b"/>
+        <SolidColorBrush x:Key="BgMain" Color="#f8fafc"/>
+        <SolidColorBrush x:Key="BgCard" Color="#ffffff"/>
+        <SolidColorBrush x:Key="BorderColor" Color="#e2e8f0"/>
+        <SolidColorBrush x:Key="BorderColorStrong" Color="#cbd5e1"/>
+
+        <!-- Style cho thẻ chứa (Card) -->
+        <Style x:Key="RecordCard" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource BgCard}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="16"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+           
+        </Style>
+
+        <!-- Style cho Font Icon (Sử dụng Segoe MDL2 Assets) -->
+        <Style x:Key="IconStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid>
+            <Border Background="White" BorderBrush="{StaticResource Brush.Background.Window}" CornerRadius="8" Margin="24">
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <!-- Row 0: Header (Tiêu đề + Nút Lập phiếu) -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Row 1: Search & Filter (Thanh tìm kiếm, Combobox) -->
+                        <RowDefinition Height="*"/>
+                        <!-- Row 2: Main Content (DataGrid & Menu trái) -->
+                        <RowDefinition Height="auto"/>
+                    </Grid.RowDefinitions>
+
+
+                    <!-- ROW 0:TIÊU ĐỀ -->
+
+                    <Grid Grid.Row="0">
+                        <StackPanel> 
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource IconStyle}" Text="&#xE721;" Foreground="{StaticResource Brush.Accent.Primary}" FontSize="18" Margin="0,0,12,0"/>
+                            <TextBlock Text="Tra cứu hồ sơ"  FontWeight="Bold" FontSize="16" Foreground="{StaticResource TextMain}"/>
+                        </StackPanel>
+                        <TextBlock Text="Tìm kiếm và chọn hồ sơ để thêm vào danh sách mượn." Margin="30,0,0,0" />
+                        </StackPanel>
+                    </Grid>
+                        
+                    <Border Grid.Row="1" BorderBrush="{StaticResource BorderColor}" BorderThickness="0,0,0,1" Padding="24,20" Background="White">
+                    <StackPanel>
+
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                  
+                                </Grid.ColumnDefinitions>
+
+                                <TextBox x:Name="txtMaHoSo" Grid.Column="0" BorderThickness="1" Style="{StaticResource CustomFlatTextBox}" Tag=" Mã Hồ Sơ" Height="50" Margin="0,0,12,0" />
+                                <TextBox x:Name="txtSoHoSo" Grid.Column="1" BorderThickness="1" Style="{StaticResource CustomFlatTextBox}" Tag="Số Hồ Sơ" Height="50" Margin="0,0,12,0" />
+                                <TextBox x:Name="txtTenHoSo" Grid.Column="2" BorderThickness="1" Style="{StaticResource CustomFlatTextBox}" Tag=" Tên Hồ Sơ " Height="50" Margin="0,0,12,0" />
+                               
+                            </Grid>
+
+                            <!-- Cụm Combobox lọc dữ liệu và Buttom-->
+                        <DockPanel>
+
+                                <Button DockPanel.Dock="Right" Style="{StaticResource CustomFlatButtonPrimary}" VerticalAlignment="Center" Content="Tìm kiếm"  Height="34" Width="90" />
+                                <Button DockPanel.Dock="Right" Style="{StaticResource CustomFlatButton}" VerticalAlignment="Center" Content="Làm mới" Height="35" Width="90"  />
+                                
+
+                                <!-- Các tiêu chí lọc (Combobox) -->
+            <Grid Margin="0,20,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                
+                <!-- Lọc theo Loại hồ sơ -->
+                <ComboBox   Grid.Column="0" Margin="0,0,12,0" Tag="Loại hồ sơ" BorderThickness="1" Style="{StaticResource CustomFlatComboBox}">
+                    
+                    <ComboBoxItem Content="Hồ sơ địa chính"/>
+                    <ComboBoxItem Content="Bản đồ quy hoạch"/>
+                </ComboBox>
+
+                <!-- Lọc theo Nhóm phòng ban -->
+                <ComboBox Grid.Column="1" Margin="0,0,12,0" Tag="Nhóm hồ  sơ" BorderThickness="1" Style="{StaticResource CustomFlatComboBox}">
+                    <ComboBoxItem Content="nhóm"/>
+                    <ComboBoxItem Content="Phòng Tài nguyên"/>
+                </ComboBox>
+
+                <!-- Các Combobox chờ dữ liệu -->
+                <ComboBox Grid.Column="2" Tag="Tính chất tài liệu" Margin="0,0,12,0" BorderThickness="1"  Style="{StaticResource CustomFlatComboBox}" >
+                </ComboBox>
+                <ComboBox Grid.Column="3" Margin="0,0,16,0" BorderThickness="1" Style="{StaticResource CustomFlatComboBox}">
+                    <ComboBoxItem Content=" " />
+                    <ComboBoxItem Content=" "/>
+                </ComboBox>
+
+                <!-- Checkbox lọc hồ sơ có file scan -->
+                <CheckBox  Grid.Column="4" Content="Có file scan" IsChecked="True" VerticalAlignment="Center" Foreground="{StaticResource TextMain}" Style="{StaticResource CustomFlatCheckBox}"/>
+            </Grid>
+        </DockPanel>
+    </StackPanel>
+</Border>
+
+
+
+
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="240"/>
+
+                            <ColumnDefinition Width="*"/>
+
+                        </Grid.ColumnDefinitions>
+
+
+                        <!-- CỘT 0: SIDEBAR (BỘ LỌC NHANH - CHECKBOX)   -->
+
+                        <Border Grid.Column="0" BorderBrush="{StaticResource BorderColor}" BorderThickness="0,0,1,0" Padding="20">
+                            <StackPanel>
+                                <TextBlock Text="BỘ LỌC NHANH" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextMain}" Margin="0,0,0,16"/>
+
+                                <!-- Nhóm bộ lọc: Chuyên ngành -->
+                                <TextBlock Text="DANH MỤC CHUYÊN NGÀNH" FontWeight="SemiBold" FontSize="11" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,10"/>
+                                <CheckBox Content="Đất đai" IsChecked="True" Margin="0,0,0,10" Style="{StaticResource CustomFlatCheckBox}"/>
+                                <CheckBox Content="Bản đồ" Margin="0,0,0,10" Style="{StaticResource CustomFlatCheckBox}" />
+                                <CheckBox Content="Trong kho" Margin="0,0,0,10" Style="{StaticResource CustomFlatCheckBox}" />
+                                <CheckBox Content="Đang mượn" Margin="0,0,0,10" Style="{StaticResource CustomFlatCheckBox}" />
+
+                                <!-- Nhóm bộ lọc: Thời gian cập nhật -->
+                                <TextBlock Text="THỜI GIAN CẬP NHẬT" FontWeight="SemiBold" FontSize="11" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,10"/>
+                                <CheckBox Content="Hôm nay" Margin="0,0,0,10" Style="{StaticResource CustomFlatCheckBox}" />
+                                <CheckBox Content="Tuần này" Margin="0,0,0,10"  Style="{StaticResource CustomFlatCheckBox}"  />
+                            </StackPanel>
+                        </Border>
+
+
+                        <!-- CỘT 1: KHU VỰC DATAGRID (DANH SÁCH HỒ SƠ)  -->
+
+                        <Border Grid.Column="1" Background="{StaticResource BgMain}" Padding="24,20">
+                            <DockPanel>
+                                <!-- Tiêu đề lưới dữ liệu -->
+                                <Grid DockPanel.Dock="Top" Margin="0,0,0,16">
+                                    <TextBlock Text="Danh sách hồ sơ" FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextMain}" HorizontalAlignment="Left"/>
+                                </Grid>
+
+                                <!-- Bảng dữ liệu DataGrid -->
+                                <Grid>
+
+                                    <DataGrid x:Name="dgPerson"   
+                                       AutoGenerateColumns="False"
+                                       IsReadOnly="True"
+                                       CanUserAddRows="False"
+                                       CanUserDeleteRows="False"
+                                       SelectionMode="Single"
+                                       SelectionUnit="FullRow" 
+                                       Style="{StaticResource CustomFlatGridView}" 
+                                       Margin="0,5,0,0"
+                                              FrozenColumnCount="1"
+                 
+                                       HorizontalAlignment="Stretch"
+                                       ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                       ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                       ScrollViewer.CanContentScroll="False">   
+
+
+                                        <!-- Hiển thị danh sách cột -->
+                                        <DataGrid.Columns>
+                                            <DataGridTemplateColumn Header="Chọn" Width="80">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"   HorizontalAlignment="Center"   VerticalAlignment="Center"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+
+                                            <DataGridTextColumn Header="STT" Binding="{Binding }" Width="65" />
+                                            <DataGridTextColumn Header="Mã hô sơ" Binding="{Binding }" Width="100"/>
+                                            <DataGridTextColumn Header="Số hồ sơ" Binding="{Binding }" Width="250" />
+                                            <DataGridTextColumn Header="Loại Hồ Sơ" Binding="{Binding }" Width="150" />
+                                            <DataGridTextColumn Header="Nhóm Hồ Sơ" Binding="{Binding }" Width="150"/>
+                                            <DataGridTextColumn Header="Kho" Width="100" Binding="{Binding Kho}"/>
+                                            <DataGridTextColumn Header="Ngăn" Width="100" Binding="{Binding Ngan}"/>
+                                            <DataGridTextColumn Header="Kệ" Width="100" Binding="{Binding Ke}"/>
+
+                                            <DataGridTextColumn Header="Ghi Chú" Binding="{Binding GhiChu}" Width="150"/>
+
+
+                                            <DataGridTextColumn Header="Thao tác" Binding="{Binding Xem}" Width="60" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Grid>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+
+                    <Grid Grid.Row="3">
+                       
+                           
+                            <Button  Content="Lập Phiếu" Style="{StaticResource CustomFlatButtonPrimary}" Background="#0B75FF" Height="36" Width="110" HorizontalAlignment="Right" Margin="0,0,25,0"  />
+                       
+                    </Grid>
+                </Grid>  
+                
+                
+                
+            </Border>
+            
+        </Grid>
+        
+    </Grid>
+    
+</UserControl>

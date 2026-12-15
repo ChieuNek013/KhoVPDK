@@ -1,0 +1,458 @@
+<UserControl x:Class="UI.ThongTinHoSo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="900"
+             FontFamily="Segoe UI"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True"
+             TextOptions.TextFormattingMode="Display"
+             TextOptions.TextRenderingMode="ClearType"
+             Background="#F3F4F6">
+
+    <UserControl.Resources>
+        <!-- Nhãn -->
+        <Style x:Key="LblStyle" TargetType="TextBlock">
+            <Setter Property="DockPanel.Dock" Value="Left"/>
+            <Setter Property="Foreground" Value="#6B7280"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+
+        <!-- Giá trị -->
+        <Style x:Key="ValStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#111827"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+
+        <!-- Một dòng "Nhãn: Giá trị" -->
+        <Style x:Key="DataRowStyle" TargetType="DockPanel">
+            <Setter Property="LastChildFill" Value="True"/>
+            <Setter Property="Margin" Value="0,5,16,5"/>
+        </Style>
+
+        <!-- Tiêu đề nhóm: chữ + đường kẻ mảnh bên dưới -->
+        <Style x:Key="SectionHeaderStyle" TargetType="Border">
+            <Setter Property="BorderBrush" Value="#E5E7EB"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="0,0,0,8"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        <Style x:Key="SectionTitleText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#1F4E79"/>
+        </Style>
+
+        <!-- Thẻ phẳng, nền trắng, viền xám mảnh -->
+        <Style x:Key="CardStyle" TargetType="Border" BasedOn="{StaticResource CommonDetailsCardStyle}"/>
+
+        <!-- Vị trí lưu trữ: chú thích nhỏ + giá trị lớn -->
+        <Style x:Key="LocCaptionText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#6B7280"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="LocValueText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#1F4E79"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style x:Key="LocCellStyle" TargetType="Border">
+            <Setter Property="BorderBrush" Value="#E5E7EB"/>
+            <Setter Property="BorderThickness" Value="0,0,1,0"/>
+            <Setter Property="Padding" Value="8,4"/>
+        </Style>
+
+        <!-- Số liệu nhanh -->
+        <Style x:Key="StatValueText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#111827"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="StatCaptionText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#666666"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+        <Style x:Key="StatCellStyle" TargetType="Border">
+            <Setter Property="BorderBrush" Value="#E5E7EB"/>
+            <Setter Property="BorderThickness" Value="0,0,1,0"/>
+            <Setter Property="Padding" Value="8,2"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="33*"/>
+            <RowDefinition Height="17*"/>
+        </Grid.RowDefinitions>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.RowSpan="2">
+            <Grid Margin="20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <!-- Header -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Tên hồ sơ -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Vị trí lưu trữ -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Số liệu -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Thân trang -->
+                </Grid.RowDefinitions>
+
+                <!-- 1. HEADER -->
+                <Grid Grid.Row="0" Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <TextBlock Text="CHI TIẾT HỒ SƠ" FontSize="20" FontWeight="Bold" Foreground="#111827"/>
+                        <TextBlock Text="Thông tin chi tiết và vị trí lưu trữ hồ sơ địa chính" FontSize="12" Foreground="#6B7280" Margin="0,2,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="btnEdit" Content="Chỉnh Sửa" Click="BtnEdit_Click"
+                                Style="{StaticResource CustomFlatButtonMenu}" BorderThickness="1"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- 2. TÊN HỒ SƠ + TRẠNG THÁI -->
+                <Border Grid.Row="1" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <Border x:Name="badgeBorder" HorizontalAlignment="Left" Background="#DCFCE7" BorderBrush="#86EFAC"
+                                BorderThickness="1" CornerRadius="10" Padding="10,2" Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse x:Name="badgeDot" Width="6" Height="6" Fill="#15803D" Margin="0,0,6,0"/>
+                                <TextBlock x:Name="badgeText" Text="ĐANG TẢI..." Foreground="#166534" FontSize="11" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="{Binding TenHoSo}" FontSize="18" FontWeight="Bold" Foreground="#111827" TextWrapping="Wrap"/>
+                        <TextBlock Margin="0,6,0,0" FontSize="13" Foreground="#6B7280">
+                            <Run Text="Mã hồ sơ:"/>
+                            <Run Text="{Binding MaHoSo, Mode=OneWay}" FontWeight="SemiBold" Foreground="#111827"/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="2" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <Border Style="{StaticResource SectionHeaderStyle}">
+                            <TextBlock Text="THÔNG TIN CƠ BẢN" Style="{StaticResource SectionTitleText}"/>
+                        </Border>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="24"/>
+                                <ColumnDefinition Width="130"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Hàng 1 -->
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Mã hồ sơ:" Style="{StaticResource LblStyle}"
+                       VerticalAlignment="Top" TextWrapping="Wrap" Margin="0,6,8,6"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding MaHoSo}" Style="{StaticResource ValStyle}"
+                       VerticalAlignment="Top" Margin="0,6,0,6"/>
+                            <TextBlock Grid.Row="0" Grid.Column="3" Text="Số hồ sơ:" Style="{StaticResource LblStyle}"
+                       VerticalAlignment="Top" TextWrapping="Wrap" Margin="0,6,8,6"/>
+                            <TextBlock Grid.Row="0" Grid.Column="4" Text="{Binding SoHoSo}" Style="{StaticResource ValStyle}"
+                       VerticalAlignment="Top" Margin="0,6,0,6"/>
+
+                            <!-- Hàng 2 -->
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Loại hồ sơ:" Style="{StaticResource LblStyle}"
+                       VerticalAlignment="Top" TextWrapping="Wrap" Margin="0,6,8,6"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding LoaiHoSo}" Style="{StaticResource ValStyle}"
+                       VerticalAlignment="Top" Margin="0,6,0,6"/>
+                            <TextBlock Grid.Row="1" Grid.Column="3" Text="Nhóm hồ sơ:" Style="{StaticResource LblStyle}"
+                       VerticalAlignment="Top" TextWrapping="Wrap" Margin="0,6,8,6"/>
+                            <TextBlock Grid.Row="1" Grid.Column="4" Text="{Binding NhomHoSo}" Style="{StaticResource ValStyle}"
+                       VerticalAlignment="Top" Margin="0,6,0,6"/>
+
+                            <!-- Hàng 3 -->
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Số quyết định giấy:" Style="{StaticResource LblStyle}"
+                       VerticalAlignment="Top" TextWrapping="Wrap" Margin="0,6,8,6"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4" Text="{Binding SoQuyetDinhGiay}"
+                       Style="{StaticResource ValStyle}" VerticalAlignment="Top" Margin="0,6,0,6"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 4. THÂN TRANG -->
+                <Grid Grid.Row="4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="2*" MinWidth="320"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!--  CỘT TRÁI  -->
+                    <StackPanel Grid.Column="0">
+
+                        <!-- Vị trí lưu trữ & số liệu -->
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <Border Style="{StaticResource SectionHeaderStyle}">
+                                    <TextBlock Text="VỊ TRÍ LƯU TRỮ &amp; SỐ LIỆU" Style="{StaticResource SectionTitleText}"/>
+                                </Border>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Hàng 1: vị trí lưu trữ -->
+                                    <DockPanel Grid.Column="0" Grid.Row="0" Style="{StaticResource DataRowStyle}">
+                                        <TextBlock Text="Kho:" Style="{StaticResource LblStyle}"/>
+                                        <TextBlock Text="{Binding Kho}" Style="{StaticResource ValStyle}"/>
+                                    </DockPanel>
+                                    <DockPanel Grid.Column="1" Grid.Row="0" Style="{StaticResource DataRowStyle}">
+                                        <TextBlock Text="Kệ:" Style="{StaticResource LblStyle}"/>
+                                        <TextBlock Text="{Binding Ke}" Style="{StaticResource ValStyle}"/>
+                                    </DockPanel>
+                                    <DockPanel Grid.Column="2" Grid.Row="0" Style="{StaticResource DataRowStyle}">
+                                        <TextBlock Text="Ngăn:" Style="{StaticResource LblStyle}"/>
+                                        <TextBlock Text="{Binding Ngan}" Style="{StaticResource ValStyle}"/>
+                                    </DockPanel>
+                                    <DockPanel Grid.Column="3" Grid.Row="0" Style="{StaticResource DataRowStyle}">
+                                        <TextBlock Text="Hộp:" Style="{StaticResource LblStyle}"/>
+                                        <TextBlock Text="{Binding Hop}" Style="{StaticResource ValStyle}"/>
+                                    </DockPanel>
+
+                                    <!-- Hàng 2: số liệu -->
+                                    <DockPanel Grid.Column="0" Grid.Row="1" Style="{StaticResource DataRowStyle}">
+                                        <TextBlock Text="Tổng số văn bản:" Style="{StaticResource LblStyle}"/>
+                                        <TextBlock Text="{Binding TongSoVanBan}" Style="{StaticResource ValStyle}"/>
+                                    </DockPanel>
+                                    <DockPanel Grid.Column="1" Grid.Row="1" Style="{StaticResource DataRowStyle}">
+                                        <TextBlock Text="Số tờ giấy:" Style="{StaticResource LblStyle}"/>
+                                        <TextBlock Text="{Binding SoToGiay}" Style="{StaticResource ValStyle}"/>
+                                    </DockPanel>
+                                    <DockPanel Grid.Column="2" Grid.Row="1" Style="{StaticResource DataRowStyle}">
+                                        <TextBlock Text="Số trang:" Style="{StaticResource LblStyle}"/>
+                                        <TextBlock Text="{Binding SoTrang}" Style="{StaticResource ValStyle}"/>
+                                    </DockPanel>
+                                    <DockPanel Grid.Column="3" Grid.Row="1" Style="{StaticResource DataRowStyle}">
+                                        <TextBlock Text="Thửa đất liên kết:" Style="{StaticResource LblStyle}"/>
+                                        <TextBlock Text="{Binding SoThuaDat}" Style="{StaticResource ValStyle}"/>
+                                    </DockPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Nội dung & ghi chú -->
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <Border Style="{StaticResource SectionHeaderStyle}">
+                                    <TextBlock Text="NỘI DUNG &amp; GHI CHÚ" Style="{StaticResource SectionTitleText}"/>
+                                </Border>
+                                <TextBlock Text="Nội dung:" FontSize="13" FontWeight="SemiBold" Foreground="#374151" Margin="0,0,0,6"/>
+                                <TextBox x:Name="txtNoiDung" Style="{StaticResource CustomFlatTextBox.Multiline}"
+                                         FontSize="14" TextWrapping="Wrap" AcceptsReturn="True" MaxLength="250" MinHeight="96"
+                                         IsReadOnly="True" Margin="0,0,0,14"
+                                         Background="#F9FAFB" BorderBrush="#E5E7EB" BorderThickness="1"/>
+
+                                <TextBlock Text="Ghi chú:" FontSize="13" FontWeight="SemiBold" Foreground="#374151" Margin="0,0,0,6"/>
+                                <TextBox x:Name="txtGhiChu" Style="{StaticResource CustomFlatTextBox.Multiline}"
+                                         FontSize="14" TextWrapping="Wrap" AcceptsReturn="True" MaxLength="250" MinHeight="72"
+                                         IsReadOnly="True"
+                                         Background="#F9FAFB" BorderBrush="#E5E7EB" BorderThickness="1"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Thông tin thửa đất -->
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <Border Style="{StaticResource SectionHeaderStyle}">
+                                    <TextBlock Text="THÔNG TIN THỬA ĐẤT" Style="{StaticResource SectionTitleText}"/>
+                                </Border>
+
+                                <DataGrid x:Name="dgThuaDat" ItemsSource="{Binding ThuaDat}"
+                                          AutoGenerateColumns="False"
+                                          IsReadOnly="True"
+                                          CanUserAddRows="False" CanUserDeleteRows="False"
+                                          CanUserResizeRows="False" CanUserReorderColumns="False"
+                                          SelectionMode="Single" SelectionUnit="FullRow"
+                                          HeadersVisibility="Column"
+                                          GridLinesVisibility="Horizontal"
+                                          HorizontalGridLinesBrush="#E5E7EB"
+                                          BorderBrush="#E5E7EB" BorderThickness="1"
+                                          Background="White" RowBackground="White"
+                                          RowHeight="38"
+                                          ColumnHeaderHeight="36"
+                                          VerticalScrollBarVisibility="Disabled"
+                                          HorizontalScrollBarVisibility="Disabled">
+
+                                    <DataGrid.ColumnHeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader">
+                                            <Setter Property="Background" Value="#F3F4F6"/>
+                                            <Setter Property="Foreground" Value="#374151"/>
+                                            <Setter Property="FontSize" Value="12"/>
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                            <Setter Property="Padding" Value="12,0"/>
+                                            <Setter Property="BorderBrush" Value="#D1D5DB"/>
+                                            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                                            <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGrid.ColumnHeaderStyle>
+
+                                    <DataGrid.CellStyle>
+                                        <Style TargetType="DataGridCell">
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                            <Setter Property="Padding" Value="12,0"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="DataGridCell">
+                                                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                                                            <ContentPresenter VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter Property="Background" Value="#E5E7EB"/>
+                                                    <Setter Property="Foreground" Value="#111827"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </DataGrid.CellStyle>
+
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="STT" Binding="{Binding STT}" Width="60"
+                                                            ElementStyle="{StaticResource ValStyle}"/>
+                                        <DataGridTextColumn Header="SỐ TỜ" Binding="{Binding SoTo}" Width="*"
+                                                            ElementStyle="{StaticResource ValStyle}"/>
+                                        <DataGridTextColumn Header="SỐ THỬA" Binding="{Binding SoThua}" Width="*"
+                                                            ElementStyle="{StaticResource ValStyle}"/>
+                                        <DataGridTextColumn Header="DIỆN TÍCH" Binding="{Binding DienTich}" Width="1.4*"
+                                                            ElementStyle="{StaticResource ValStyle}"/>
+                                        <DataGridTextColumn Header="LOẠI ĐẤT" Binding="{Binding LoaiDat}" Width="*"
+                                                            ElementStyle="{StaticResource ValStyle}"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <TextBlock x:Name="tbNoThua" Text="Hồ sơ này chưa có thông tin thửa đất."
+                                           Foreground="#6B7280" FontStyle="Italic" Margin="0,12,0,0" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!--  CỘT PHẢI ============ -->
+                    <StackPanel Grid.Column="2">
+
+                        <!-- Lưu trữ & thời gian -->
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <Border Style="{StaticResource SectionHeaderStyle}">
+                                    <TextBlock Text="LƯU TRỮ &amp; THỜI GIAN" Style="{StaticResource SectionTitleText}"/>
+                                </Border>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="1.5*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <DockPanel Style="{StaticResource DataRowStyle}">
+                                            <TextBlock Text="Tình trạng:" Style="{StaticResource LblStyle}"/>
+                                            <TextBlock Text="{Binding TinhTrang}" Style="{StaticResource ValStyle}"/>
+                                        </DockPanel>
+                                        <DockPanel Style="{StaticResource DataRowStyle}">
+                                            <TextBlock Text="Thời hạn bảo quản:" Style="{StaticResource LblStyle}"/>
+                                            <TextBlock Text="{Binding ThoiHanBaoQuan}" Style="{StaticResource ValStyle}"/>
+                                        </DockPanel>
+                                        <DockPanel Style="{StaticResource DataRowStyle}">
+                                            <TextBlock Text="Tính chất tài liệu:" Style="{StaticResource LblStyle}"/>
+                                            <TextBlock Text="{Binding TinhChatTaiLieu}" Style="{StaticResource ValStyle}"/>
+                                        </DockPanel>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1">
+                                        <DockPanel Style="{StaticResource DataRowStyle}">
+                                            <TextBlock Text="Ngày bắt đầu:" Style="{StaticResource LblStyle}"/>
+                                            <TextBlock Text="{Binding NgayBatDau}" Style="{StaticResource ValStyle}"/>
+                                        </DockPanel>
+                                        <DockPanel Style="{StaticResource DataRowStyle}">
+                                            <TextBlock Text="Ngày kết thúc:" Style="{StaticResource LblStyle}"/>
+                                            <TextBlock Text="{Binding NgayKetThuc}" Style="{StaticResource ValStyle}"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Đơn vị hành chính: cũ -> hiện nay -->
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <Border Style="{StaticResource SectionHeaderStyle}">
+                                    <TextBlock Text="ĐƠN VỊ HÀNH CHÍNH" Style="{StaticResource SectionTitleText}"/>
+                                </Border>
+
+                                <TextBlock Text="Đơn vị hành chính cũ" FontWeight="SemiBold" Foreground="#6B7280" Margin="0,0,0,2"/>
+                                <DockPanel Style="{StaticResource DataRowStyle}">
+                                    <TextBlock Text="Tỉnh/Thành phố:" Style="{StaticResource LblStyle}"/>
+                                    <TextBlock Text="{Binding TinhCu}" Style="{StaticResource ValStyle}"/>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource DataRowStyle}">
+                                    <TextBlock Text="Quận/Huyện:" Style="{StaticResource LblStyle}"/>
+                                    <TextBlock Text="{Binding HuyenCu}" Style="{StaticResource ValStyle}"/>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource DataRowStyle}">
+                                    <TextBlock Text="Phường/Xã:" Style="{StaticResource LblStyle}"/>
+                                    <TextBlock Text="{Binding XaCu}" Style="{StaticResource ValStyle}"/>
+                                </DockPanel>
+
+                                <TextBlock Text="↓" FontSize="16" FontWeight="Bold" Foreground="#9CA3AF" HorizontalAlignment="Center" Margin="0,4,0,4"/>
+
+                                <Border Background="#F9FAFB" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="2" Padding="12,8">
+                                    <StackPanel>
+                                        <TextBlock Text="Đơn vị hành chính hiện nay" FontWeight="Bold" Foreground="#1F4E79" Margin="0,0,0,2"/>
+                                        <DockPanel Style="{StaticResource DataRowStyle}">
+                                            <TextBlock Text="Tỉnh/Thành phố:" Style="{StaticResource LblStyle}"/>
+                                            <TextBlock Text="{Binding TinhMoi}" Style="{StaticResource ValStyle}"/>
+                                        </DockPanel>
+                                        <DockPanel Style="{StaticResource DataRowStyle}">
+                                            <TextBlock Text="Phường/Xã:" Style="{StaticResource LblStyle}"/>
+                                            <TextBlock Text="{Binding XaMoi}" Style="{StaticResource ValStyle}"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Lớp phủ khi đang tải -->
+        <Border x:Name="loadingOverlay" Background="#CCFFFFFF" Visibility="Collapsed" Grid.RowSpan="2">
+            <TextBlock Text="Đang tải dữ liệu..." FontSize="16" FontWeight="SemiBold" Foreground="#374151"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+    </Grid>
+</UserControl>

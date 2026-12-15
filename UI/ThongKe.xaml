@@ -1,0 +1,360 @@
+<Window x:Class="UI.ThongKe"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        
+        Title="ThongKe" Height="auto" Width="1000"
+        Background="#FFFFFF" WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <!-- 1. BẢNG MÀU -->
+        <SolidColorBrush x:Key="TextMain" Color="#1a202c"/>
+        <SolidColorBrush x:Key="TextSub" Color="#718096"/>
+        <SolidColorBrush x:Key="BorderColor" Color="#e2e8f0"/>
+        <SolidColorBrush x:Key="BlueIcon" Color="#1952c1"/>
+        <SolidColorBrush x:Key="BlueBg" Color="#eaf1fb"/>
+        <SolidColorBrush x:Key="OrangeIcon" Color="#d97706"/>
+        <SolidColorBrush x:Key="OrangeBg" Color="#fef3c7"/>
+        <SolidColorBrush x:Key="GreenIcon" Color="#059669"/>
+        <SolidColorBrush x:Key="GreenBg" Color="#d1fae5"/>
+        <SolidColorBrush x:Key="AlertBlue" Color="#0052cc"/>
+
+        <!-- 2. STYLE -->
+        <Style TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+        </Style>
+
+        <Style x:Key="StatCardStyle" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Padding" Value="20"/>
+            <Setter Property="Height" Value="130"/>
+            <Setter Property="Margin" Value="10"/>
+        </Style>
+
+        <Style x:Key="IconBoxStyle" TargetType="Border">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+        </Style>
+
+        <Style x:Key="IconText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="NumText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+        </Style>
+
+        <Style x:Key="TitleText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+
+        <Style x:Key="SubText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSub}"/>
+        </Style>
+    </Window.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid MaxWidth="1400" Margin="24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <!-- Header -->
+                <RowDefinition Height="Auto"/>
+                <!-- Stats Grid -->
+                <RowDefinition Height="Auto"/>
+                <!-- Charts -->
+                <RowDefinition Height="Auto"/>
+                <!-- Alerts -->
+            </Grid.RowDefinitions>
+
+            <!-- HEADER -->
+            <Grid Grid.Row="0" Margin="0,0,0,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="Báo cáo tổng hợp" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
+                    <TextBlock Text="Thống kê khối lượng hồ sơ lưu trữ theo nhiều tiêu chí" Style="{StaticResource SubText}" FontSize="13"/>
+                </StackPanel>
+
+                <ComboBox Grid.Column="1" Width="200" Height="36" SelectedIndex="0" BorderBrush="{StaticResource BorderColor}" Background="White">
+                    <ComboBoxItem Content="Tất cả đơn vị"/>
+                </ComboBox>
+            </Grid>
+
+            <!-- STATS CARDS -->
+            <Grid Grid.Row="1" Margin="-10,0,-10,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Card 1 -->
+                <Border Grid.Column="0" Style="{StaticResource StatCardStyle}">
+                    <Grid>
+                        <Border Style="{StaticResource IconBoxStyle}" Background="{StaticResource BlueBg}">
+                            <TextBlock Text="&#xE7C3;" Style="{StaticResource IconText}" Foreground="{StaticResource BlueIcon}"/>
+                        </Border>
+                        <TextBlock Text="5" Style="{StaticResource NumText}"/>
+                        <StackPanel VerticalAlignment="Bottom">
+                            <TextBlock Text="Tổng hồ sơ đất đai" Style="{StaticResource TitleText}"/>
+                            <TextBlock Text="11 mục lục chi tiết" Style="{StaticResource SubText}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Card 2 -->
+                <Border Grid.Column="1" Style="{StaticResource StatCardStyle}">
+                    <Grid>
+                        <Border Style="{StaticResource IconBoxStyle}" Background="{StaticResource BlueBg}">
+                            <TextBlock Text="&#xE819;" Style="{StaticResource IconText}" Foreground="{StaticResource BlueIcon}"/>
+                        </Border>
+                        <TextBlock Text="4" Style="{StaticResource NumText}"/>
+                        <StackPanel VerticalAlignment="Bottom">
+                            <TextBlock Text="Tổng hồ sơ bản đồ" Style="{StaticResource TitleText}"/>
+                            <TextBlock Text="0 tờ chi tiết" Style="{StaticResource SubText}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Card 3 -->
+                <Border Grid.Column="2" Style="{StaticResource StatCardStyle}">
+                    <Grid>
+                        <Border Style="{StaticResource IconBoxStyle}" Background="{StaticResource OrangeBg}">
+                            <TextBlock Text="&#xE121;" Style="{StaticResource IconText}" Foreground="{StaticResource OrangeIcon}"/>
+                        </Border>
+                        <TextBlock Text="2" Style="{StaticResource NumText}"/>
+                        <StackPanel VerticalAlignment="Bottom">
+                            <TextBlock Text="Đang mượn" Style="{StaticResource TitleText}"/>
+                            <TextBlock Text="Chưa trả" Style="{StaticResource SubText}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Card 4 -->
+                <Border Grid.Column="3" Style="{StaticResource StatCardStyle}">
+                    <Grid>
+                        <Border Style="{StaticResource IconBoxStyle}" Background="{StaticResource GreenBg}">
+                            <TextBlock Text="&#xE73E;" Style="{StaticResource IconText}" Foreground="{StaticResource GreenIcon}"/>
+                        </Border>
+                        <TextBlock Text="2" Style="{StaticResource NumText}"/>
+                        <StackPanel VerticalAlignment="Bottom">
+                            <TextBlock Text="Đã trả" Style="{StaticResource TitleText}"/>
+                            <TextBlock Text="Hoàn thành" Style="{StaticResource SubText}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- CHARTS SECTION -->
+            <Grid Grid.Row="2" Margin="0,0,0,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.5*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Biểu đồ cột (Column Chart) -->
+                <Border Grid.Column="0" Style="{StaticResource StatCardStyle}" Height="320" Margin="10,0,10,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Thống kê hồ sơ nhập theo tháng" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,16"/>
+
+                        <!-- Chart Area -->
+                        <Grid Grid.Row="1" VerticalAlignment="Bottom">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- T1 -->
+                            <StackPanel Grid.Column="0" VerticalAlignment="Bottom" HorizontalAlignment="Center">
+                                <TextBlock Text="5" HorizontalAlignment="Center" Margin="0,0,0,4" FontWeight="SemiBold" FontSize="12"/>
+                                <Border Height="80" Width="32" Background="{StaticResource BlueIcon}" CornerRadius="4,4,0,0" Opacity="0.9"/>
+                                <TextBlock Text="T1" HorizontalAlignment="Center" Margin="0,8,0,0" Style="{StaticResource SubText}"/>
+                            </StackPanel>
+
+                            <!-- T2 -->
+                            <StackPanel Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Center">
+                                <TextBlock Text="8" HorizontalAlignment="Center" Margin="0,0,0,4" FontWeight="SemiBold" FontSize="12"/>
+                                <Border Height="120" Width="32" Background="{StaticResource BlueIcon}" CornerRadius="4,4,0,0" Opacity="0.9"/>
+                                <TextBlock Text="T2" HorizontalAlignment="Center" Margin="0,8,0,0" Style="{StaticResource SubText}"/>
+                            </StackPanel>
+
+                            <!-- T3 -->
+                            <StackPanel Grid.Column="2" VerticalAlignment="Bottom" HorizontalAlignment="Center">
+                                <TextBlock Text="3" HorizontalAlignment="Center" Margin="0,0,0,4" FontWeight="SemiBold" FontSize="12"/>
+                                <Border Height="45" Width="32" Background="{StaticResource BlueIcon}" CornerRadius="4,4,0,0" Opacity="0.9"/>
+                                <TextBlock Text="T3" HorizontalAlignment="Center" Margin="0,8,0,0" Style="{StaticResource SubText}"/>
+                            </StackPanel>
+
+                            <!-- T4 -->
+                            <StackPanel Grid.Column="3" VerticalAlignment="Bottom" HorizontalAlignment="Center">
+                                <TextBlock Text="10" HorizontalAlignment="Center" Margin="0,0,0,4" FontWeight="SemiBold" FontSize="12"/>
+                                <Border Height="150" Width="32" Background="{StaticResource OrangeIcon}" CornerRadius="4,4,0,0" Opacity="0.9"/>
+                                <TextBlock Text="T4" HorizontalAlignment="Center" Margin="0,8,0,0" Style="{StaticResource SubText}"/>
+                            </StackPanel>
+
+                            <!-- T5 -->
+                            <StackPanel Grid.Column="4" VerticalAlignment="Bottom" HorizontalAlignment="Center">
+                                <TextBlock Text="6" HorizontalAlignment="Center" Margin="0,0,0,4" FontWeight="SemiBold" FontSize="12"/>
+                                <Border Height="90" Width="32" Background="{StaticResource BlueIcon}" CornerRadius="4,4,0,0" Opacity="0.9"/>
+                                <TextBlock Text="T5" HorizontalAlignment="Center" Margin="0,8,0,0" Style="{StaticResource SubText}"/>
+                            </StackPanel>
+
+                            <!-- T6 -->
+                            <StackPanel Grid.Column="5" VerticalAlignment="Bottom" HorizontalAlignment="Center">
+                                <TextBlock Text="7" HorizontalAlignment="Center" Margin="0,0,0,4" FontWeight="SemiBold" FontSize="12"/>
+                                <Border Height="105" Width="32" Background="{StaticResource BlueIcon}" CornerRadius="4,4,0,0" Opacity="0.9"/>
+                                <TextBlock Text="T6" HorizontalAlignment="Center" Margin="0,8,0,0" Style="{StaticResource SubText}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Biểu đồ thanh ngang (Category Bar Chart) -->
+                <Border Grid.Column="1" Style="{StaticResource StatCardStyle}" Height="320" Margin="10,0,10,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Phân loại hồ sơ" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,16"/>
+
+                        <StackPanel Grid.Row="1" VerticalAlignment="Top">
+                            <!-- Item 1 -->
+                            <StackPanel Margin="0,0,0,20">
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="Hồ sơ đất đai" Style="{StaticResource TitleText}"/>
+                                    <TextBlock Text="55%" HorizontalAlignment="Right" Style="{StaticResource TitleText}" Foreground="{StaticResource BlueIcon}"/>
+                                </Grid>
+                                <ProgressBar Value="55" Height="8" Background="#f1f5f9" Foreground="{StaticResource BlueIcon}" BorderThickness="0"/>
+                            </StackPanel>
+
+                            <!-- Item 2 -->
+                            <StackPanel Margin="0,0,0,20">
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="Hồ sơ bản đồ" Style="{StaticResource TitleText}"/>
+                                    <TextBlock Text="45%" HorizontalAlignment="Right" Style="{StaticResource TitleText}" Foreground="{StaticResource OrangeIcon}"/>
+                                </Grid>
+                                <ProgressBar Value="45" Height="8" Background="#f1f5f9" Foreground="{StaticResource OrangeIcon}" BorderThickness="0"/>
+                            </StackPanel>
+
+                            <!-- Item 3 -->
+                            <StackPanel Margin="0,0,0,20">
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="Đang mượn" Style="{StaticResource TitleText}"/>
+                                    <TextBlock Text="20%" HorizontalAlignment="Right" Style="{StaticResource TitleText}" Foreground="{StaticResource GreenIcon}"/>
+                                </Grid>
+                                <ProgressBar Value="20" Height="8" Background="#f1f5f9" Foreground="{StaticResource GreenIcon}" BorderThickness="0"/>
+                            </StackPanel>
+
+                            <!-- Item 4 -->
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="Hồ sơ lỗi" Style="{StaticResource TitleText}"/>
+                                    <TextBlock Text="10%" HorizontalAlignment="Right" Style="{StaticResource TitleText}" Foreground="#dc2626"/>
+                                </Grid>
+                                <ProgressBar Value="10" Height="8" Background="#f1f5f9" Foreground="#dc2626" BorderThickness="0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ALERTS SECTION -->
+            <Border Grid.Row="3" BorderBrush="{StaticResource BorderColor}" BorderThickness="1" CornerRadius="8" Background="White">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" BorderBrush="{StaticResource BorderColor}" BorderThickness="0,0,0,1" Padding="20,16">
+                        <StackPanel HorizontalAlignment="Left">
+                            <TextBlock Text="Cảnh báo hồ sơ" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBlock Text="Các hồ sơ cần bổ sung thông tin" Style="{StaticResource SubText}" FontSize="13"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Grid.Row="1" Margin="20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="auto"/>
+                            <RowDefinition Height="auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Column="0" Background="#fdfaf0" CornerRadius="6" Padding="16" Margin="0,0,10,0">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                        <TextBlock Text="&#xE7BA;" Style="{StaticResource IconText}" Foreground="{StaticResource OrangeIcon}" Margin="0,0,10,0"/>
+                                        <TextBlock Text="Hồ sơ chưa nhập mục lục chi tiết" Style="{StaticResource TitleText}" Margin="0"/>
+                                    </StackPanel>
+                                    <TextBlock Text="2" FontSize="16" FontWeight="Bold" Foreground="{StaticResource OrangeIcon}" HorizontalAlignment="Right"/>
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ProgressBar Grid.Column="0" Value="40" Height="6" Background="#e2e8f0" Foreground="{StaticResource AlertBlue}" BorderThickness="0"/>
+                                    <TextBlock Grid.Column="1" Text="40%" Style="{StaticResource SubText}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Background="#fef5f5" CornerRadius="6" Padding="16" Margin="10,0,0,0">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                        <TextBlock Text="&#xE7BA;" Style="{StaticResource IconText}" Foreground="#dc2626" Margin="0,0,10,0"/>
+                                        <TextBlock Text="Hồ sơ chưa có thửa đất" Style="{StaticResource TitleText}" Margin="0"/>
+                                    </StackPanel>
+                                    <TextBlock Text="1" FontSize="16" FontWeight="Bold" Foreground="#dc2626" HorizontalAlignment="Right"/>
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ProgressBar Grid.Column="0" Value="20" Height="6" Background="#e2e8f0" Foreground="{StaticResource AlertBlue}" BorderThickness="0"/>
+                                    <TextBlock Grid.Column="1" Text="20%" Style="{StaticResource SubText}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</Window>

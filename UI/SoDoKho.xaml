@@ -1,0 +1,1002 @@
+<UserControl x:Class="UI.SoDoKho"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:UI"
+        mc:Ignorable="d"
+        d:DesignWidth="1200" d:DesignHeight="800"
+        FontFamily="Segoe UI" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        Loaded="UserControl_Loaded">
+
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="BorderColor" Color="#CBD5E0"/>
+        <SolidColorBrush x:Key="PrimaryBlue" Color="#0B509E"/>
+        <SolidColorBrush x:Key="TextColor" Color="#333333"/>
+        <SolidColorBrush x:Key="MutedText" Color="#64748B"/>
+        <SolidColorBrush x:Key="SoftBg" Color="#F8FAFC"/>
+        <SolidColorBrush x:Key="OkBrush" Color="#059669"/>
+        <SolidColorBrush x:Key="WarnBrush" Color="#D97706"/>
+        <SolidColorBrush x:Key="DangerBrush" Color="#DC2626"/>
+
+        <!-- ===== CHỮ ===== -->
+        <Style x:Key="LabelStyle" TargetType="TextBlock" BasedOn="{StaticResource CommonSearchLabelStyle}"/>
+
+        <Style x:Key="PanelTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryBlue}"/>
+        </Style>
+        <Style x:Key="PanelSub" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedText}"/>
+            <Setter Property="Margin" Value="0,2,0,12"/>
+        </Style>
+        <Style x:Key="CardName" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#1E3A5F"/>
+        </Style>
+        <Style x:Key="CardCaption" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedText}"/>
+        </Style>
+
+        <!-- THANH TIẾN ĐỘ -->
+        <Style TargetType="ProgressBar">
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="#E2E8F0"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryBlue}"/>
+        </Style>
+
+        <Style x:Key="StatusProgressBar" TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding TrangThai}" Value="Gần đầy">
+                    <Setter Property="Foreground" Value="{StaticResource WarnBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding TrangThai}" Value="Đã đầy">
+                    <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="StatusText" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource OkBrush}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding TrangThai}" Value="Gần đầy">
+                    <Setter Property="Foreground" Value="{StaticResource WarnBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding TrangThai}" Value="Đã đầy">
+                    <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Thẻ bấm được: kho, kệ, hộp, hồ sơ -->
+        <Style x:Key="CardButton" TargetType="Button">
+            <Setter Property="Width" Value="240"/>
+            <Setter Property="Margin" Value="0,0,12,12"/>
+            <Setter Property="Padding" Value="14"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Top"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource PrimaryBlue}"/>
+                                <Setter TargetName="bd" Property="Background" Value="#F8FBFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Ô ngăn theo trạng thái -->
+        <Style x:Key="CellButton" TargetType="Button" BasedOn="{StaticResource CardButton}">
+            <Setter Property="Width" Value="Auto"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="8,10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="TextBlock.TextAlignment" Value="Center"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding TrangThai}" Value="Đang trống">
+                    <Setter Property="Background" Value="{StaticResource SoftBg}"/>
+                    <Setter Property="Foreground" Value="{StaticResource MutedText}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding TrangThai}" Value="Gần đầy">
+                    <Setter Property="Background" Value="#FFFBEB"/>
+                    <Setter Property="BorderBrush" Value="#FDE68A"/>
+                    <Setter Property="Foreground" Value="#92400E"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding TrangThai}" Value="Đã đầy">
+                    <Setter Property="Background" Value="#FEF2F2"/>
+                    <Setter Property="BorderBrush" Value="#FECACA"/>
+                    <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Nhóm chi nhánh: Expander gập/mở danh sách kho bên trong -->
+        <Style x:Key="NhomExpander" TargetType="Expander">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Expander">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="6">
+                            <StackPanel>
+                                <ToggleButton Cursor="Hand" Focusable="False"
+                                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center"
+                                             IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                             Content="{TemplateBinding Header}"
+                                             ContentTemplate="{TemplateBinding HeaderTemplate}">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <Border x:Name="bdDau" Background="Transparent" Padding="12,10" CornerRadius="6,6,0,0">
+                                                <DockPanel>
+                                                    <Grid Width="18" DockPanel.Dock="Left" VerticalAlignment="Center" Background="Transparent">
+                                                        <Path x:Name="arrow" Data="M 5,2 L 10,7 L 5,12"
+                                                              Stroke="#475569" StrokeThickness="2"
+                                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                              RenderTransformOrigin="0.5,0.5">
+                                                            <Path.RenderTransform>
+                                                                <RotateTransform Angle="0"/>
+                                                            </Path.RenderTransform>
+                                                        </Path>
+                                                    </Grid>
+                                                    <ContentPresenter VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                                </DockPanel>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="bdDau" Property="Background" Value="#F8FBFF"/>
+                                                </Trigger>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter TargetName="arrow" Property="RenderTransform">
+                                                        <Setter.Value>
+                                                            <RotateTransform Angle="90"/>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                </ToggleButton>
+
+                                <Border x:Name="bdNganCach" BorderBrush="#E6EEF8" BorderThickness="0,1,0,0">
+                                    <ContentPresenter x:Name="cpNoiDung" Margin="12,10,12,4" Visibility="Collapsed"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsExpanded" Value="True">
+                                <Setter TargetName="cpNoiDung" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsExpanded" Value="False">
+                                <Setter TargetName="bdNganCach" Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="TabControl">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="18,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="bd" Background="Transparent" BorderBrush="Transparent"
+                                BorderThickness="0,0,0,2" Padding="{TemplateBinding Padding}" Margin="0,0,4,0">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#F1F5F9"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource PrimaryBlue}"/>
+                                <Setter Property="Foreground" Value="{StaticResource PrimaryBlue}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Border Background="White" Margin="12" CornerRadius="12" Padding="18">
+            <DockPanel>
+
+                <!-- Tiêu đề + Trạng thái đồng bộ không chặn thao tác -->
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <Border x:Name="bdDangTai" DockPanel.Dock="Right" Background="#EFF6FF" BorderBrush="#BFDBFE"
+                            BorderThickness="1" CornerRadius="14" Padding="12,5" VerticalAlignment="Center"
+                            Visibility="Collapsed" IsHitTestVisible="False">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <ProgressBar Width="54" Height="4" Margin="0,0,8,0" IsIndeterminate="True"/>
+                            <TextBlock Text="Đang tải dữ liệu..." FontSize="12" FontWeight="SemiBold" Foreground="#0B509E"/>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="44" Height="44" Background="#E9F2FF" CornerRadius="10" Margin="0,0,12,0">
+                            <Viewbox Margin="10">
+                                <Path Data="M3,3 H11 V11 H3 Z M13,3 H21 V11 H13 Z M3,13 H11 V21 H3 Z M13,13 H21 V21 H13 Z"
+                                      Fill="#2680EB"/>
+                            </Viewbox>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Sơ đồ kho" FontSize="16" FontWeight="SemiBold" Foreground="#0F172A"/>
+                            <TextBlock Text="Kho → Kệ → Ngăn → Hộp → Hồ sơ" FontSize="12" Foreground="#6B7280"/>
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Bộ lọc -->
+                <Border DockPanel.Dock="Top" Background="White" CornerRadius="10" Padding="16"
+                        BorderBrush="#E6EEF8" BorderThickness="1" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                            <TextBlock Text="Đơn vị" Style="{StaticResource LabelStyle}"/>
+                            <ComboBox x:Name="cboDonVi" Style="{StaticResource CustomFlatComboBox}"
+                                      BorderThickness="1" Height="42" Margin="0" Tag="-- Tất cả đơn vị --"  DisplayMemberPath="Ten" SelectedValuePath="Id"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                            <TextBlock Text="Lĩnh vực" Style="{StaticResource LabelStyle}"/>
+                            <ComboBox x:Name="cboLinhVuc" Style="{StaticResource CustomFlatComboBox}"
+                                      BorderThickness="1" Height="42" Margin="0" Tag="-- Tất cả lĩnh vực --"
+                                      DisplayMemberPath="Ten" SelectedValuePath="Id"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Margin="0,0,10,0">
+                            <TextBlock Text="Trạng thái" Style="{StaticResource LabelStyle}"/>
+                            <ComboBox x:Name="cboTrangThai" Style="{StaticResource CustomFlatComboBox}"
+                                      BorderThickness="1" Height="42" Margin="0" Tag="-- Tất cả trạng thái --">
+                                <ComboBoxItem Content="-- Tất cả trạng thái --"/>
+                                <ComboBoxItem Content="Còn chỗ"/>
+                                <ComboBoxItem Content="Gần đầy"/>
+                                <ComboBoxItem Content="Đã đầy"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Bottom">
+                            <Button x:Name="btnXoaBoLoc" Content="⟳ Xóa bộ lọc" Style="{StaticResource CustomFlatButtonMenu}"
+                                    Margin="0,0,8,0" Click="BtnXoaBoLoc_Click"/>
+                            <Button x:Name="btnLoc" Content="Lọc" Style="{StaticResource CustomFlatButtonPrimary}"
+                                    Height="36" Width="90" Click="BtnLoc_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Nội dung chính -->
+                <TabControl x:Name="tcChinh" SelectionChanged="TcChinh_SelectionChanged">
+
+                    <TabItem Header="Sơ đồ">
+                        <TabControl x:Name="tcSoDo" Margin="0,10,0,0" SelectionChanged="TcSoDo_SelectionChanged">
+
+                            <!-- CẤP 1: KHO -->
+                            <TabItem Header="Kho">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Margin="0,14,0,0">
+                                        <DockPanel>
+                                            <Button x:Name="btnThemKhoTop" DockPanel.Dock="Right" Content="+ Thêm kho mới"
+                                                    Style="{StaticResource CustomFlatButtonPrimary}" Height="32" Padding="14,0"
+                                                    VerticalAlignment="Top" Click="BtnThemKho_Click"/>
+                                            <StackPanel>
+                                                <TextBlock x:Name="tbKhoTitle" Text="Danh sách kho lưu trữ" Style="{StaticResource PanelTitle}"/>
+                                                <TextBlock x:Name="tbKhoSub" Text="Đang tải dữ liệu..." Style="{StaticResource PanelSub}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+
+                                        <!-- Danh sách kho gom nhóm theo chi nhánh, từng nhóm gập/mở bằng Expander -->
+                                        <ItemsControl x:Name="icKho">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Expander Style="{StaticResource NhomExpander}" IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
+                                                        <Expander.Header>
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding TenDonVi}" Style="{StaticResource CardName}" TextTrimming="CharacterEllipsis"/>
+                                                                <TextBlock Margin="0,2,0,0" Foreground="{StaticResource MutedText}">
+                                                                    <Run Text="{Binding SoKho, Mode=OneWay}"/>
+                                                                    <Run Text=" kho · "/>
+                                                                    <Run Text="{Binding SoNgan, Mode=OneWay}"/>
+                                                                    <Run Text=" ngăn · "/>
+                                                                    <Run Text="{Binding SoHop, Mode=OneWay}"/>
+                                                                    <Run Text=" hộp · "/>
+                                                                    <Run Text="{Binding PhanTramSuDung, Mode=OneWay}"/>
+                                                                    <Run Text="% đã sử dụng"/>
+                                                                </TextBlock>
+                                                            </StackPanel>
+                                                        </Expander.Header>
+                                                        <ItemsControl ItemsSource="{Binding Children}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <WrapPanel/>
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <Button Style="{StaticResource CardButton}" Tag="{Binding}" Click="BtnKhoCard_Click">
+                                                                        <StackPanel>
+                                                                            <TextBlock Text="{Binding TenKho}" Style="{StaticResource CardName}" TextTrimming="CharacterEllipsis"/>
+                                                                            <TextBlock Foreground="{StaticResource MutedText}" TextTrimming="CharacterEllipsis">
+                                                                                <TextBlock.Style>
+                                                                                    <Style TargetType="TextBlock">
+                                                                                        <Setter Property="Text" Value="{Binding GhiChu}"/>
+                                                                                        <Style.Triggers>
+                                                                                            <DataTrigger Binding="{Binding GhiChu}" Value="">
+                                                                                                <Setter Property="Text" Value="{Binding TenDonVi}"/>
+                                                                                            </DataTrigger>
+                                                                                        </Style.Triggers>
+                                                                                    </Style>
+                                                                                </TextBlock.Style>
+                                                                            </TextBlock>
+                                                                            <TextBlock Margin="0,8,0,0">
+                                                                                <Run Text="{Binding SoKe, Mode=OneWay}"/>
+                                                                                <Run Text=" kệ · "/>
+                                                                                <Run Text="{Binding SoHop, Mode=OneWay}"/>
+                                                                                <Run Text=" hộp · "/>
+                                                                                <Run Text="{Binding PhanTramSuDung, Mode=OneWay}"/>
+                                                                                <Run Text="% đã sử dụng"/>
+                                                                            </TextBlock>
+                                                                            <ProgressBar Value="{Binding PhanTramSuDung, Mode=OneWay}" Style="{StaticResource StatusProgressBar}"/>
+                                                                            <TextBlock Text="{Binding TrangThai}" Margin="0,6,0,0" Style="{StaticResource StatusText}"/>
+                                                                        </StackPanel>
+                                                                    </Button>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </Expander>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabItem>
+
+                            <!-- CẤP 2: KỆ -->
+                            <TabItem Header="Kệ">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Margin="0,14,0,0">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <StackPanel Width="170" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                    <TextBlock x:Name="tbKeSucChua" Text="Sức chứa: 0%" FontWeight="SemiBold" Foreground="{StaticResource TextColor}"/>
+                                                    <ProgressBar x:Name="pbKeSucChua" Value="0"/>
+                                                </StackPanel>
+                                                <Button x:Name="btnSuaKhoHienTai" Content="Sửa kho"
+                                                        Style="{StaticResource CustomFlatButtonMenu}" Height="32" Padding="10,0" Margin="0,0,6,0"
+                                                        Click="BtnSuaKhoHienTai_Click"/>
+                                                <Button x:Name="btnXoaKhoHienTai" Content="Xóa kho"
+                                                        Style="{StaticResource CustomFlatButtonMenu}" Foreground="{StaticResource DangerBrush}" Height="32" Padding="10,0" Margin="0,0,8,0"
+                                                        Click="BtnXoaKhoHienTai_Click"/>
+                                                <Button x:Name="btnThemKeTop" Content="+ Thêm kệ mới"
+                                                        Style="{StaticResource CustomFlatButtonPrimary}" Height="32" Padding="14,0"
+                                                        Click="BtnThemKe_Click"/>
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock x:Name="tbKeTitle" Text="Chọn một kho để xem kệ" Style="{StaticResource PanelTitle}"/>
+                                                <TextBlock x:Name="tbKeSub" Text="0 kệ · 0 hộp lưu trữ" Style="{StaticResource PanelSub}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+
+                                        <TextBlock Text="DANH SÁCH KỆ" Style="{StaticResource CardCaption}" Margin="0,0,0,6"/>
+                                        <ItemsControl x:Name="icKe">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource CardButton}" Tag="{Binding}" Click="BtnKeCard_Click">
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding TenKe}" Style="{StaticResource CardName}" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Margin="0,4,0,0">
+                                                                <Run Text="{Binding PhanTramSuDung, Mode=OneWay}"/>
+                                                                <Run Text="% đã sử dụng"/>
+                                                            </TextBlock>
+                                                            <ProgressBar Value="{Binding PhanTramSuDung, Mode=OneWay}" Style="{StaticResource StatusProgressBar}"/>
+                                                            <TextBlock Foreground="{StaticResource MutedText}" Margin="0,8,0,0">
+                                                                <Run Text="{Binding SoNganCoHop, Mode=OneWay}"/>
+                                                                <Run Text="/"/>
+                                                                <Run Text="{Binding SoNgan, Mode=OneWay}"/>
+                                                                <Run Text=" ngăn · "/>
+                                                                <Run Text="{Binding SoHop, Mode=OneWay}"/>
+                                                                <Run Text=" hộp · "/>
+                                                                <Run Text="{Binding SoLinhVuc, Mode=OneWay}"/>
+                                                                <Run Text=" lĩnh vực"/>
+                                                            </TextBlock>
+                                                            <TextBlock Text="{Binding TrangThai}" Margin="0,4,0,0" Style="{StaticResource StatusText}"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabItem>
+
+                            <!-- CẤP 3: NGĂN -->
+                            <TabItem Header="Ngăn">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Margin="0,14,0,0">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <StackPanel Width="170" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                    <TextBlock x:Name="tbNganSucChua" Text="Sức chứa: 0%" FontWeight="SemiBold" Foreground="{StaticResource TextColor}"/>
+                                                    <ProgressBar x:Name="pbNganSucChua" Value="0"/>
+                                                </StackPanel>
+                                                <Button x:Name="btnSuaKeHienTai" Content="Sửa kệ"
+                                                        Style="{StaticResource CustomFlatButtonMenu}" Height="32" Padding="10,0" Margin="0,0,6,0"
+                                                        Click="BtnSuaKeHienTai_Click"/>
+                                                <Button x:Name="btnXoaKeHienTai" Content="Xóa kệ"
+                                                        Style="{StaticResource CustomFlatButtonMenu}" Foreground="{StaticResource DangerBrush}" Height="32" Padding="10,0" Margin="0,0,8,0"
+                                                        Click="BtnXoaKeHienTai_Click"/>
+                                                <Button x:Name="btnThemNganTop" Content="+ Thêm ngăn"
+                                                        Style="{StaticResource CustomFlatButtonPrimary}" Height="32" Padding="14,0"
+                                                        Click="BtnThemNgan_Click"/>
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock x:Name="tbNganTitle" Text="Chọn một kệ để xem ngăn" Style="{StaticResource PanelTitle}"/>
+                                                <TextBlock x:Name="tbNganSub" Text="0 ngăn · 0 hộp" Style="{StaticResource PanelSub}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Border Width="12" Height="12" CornerRadius="3" Background="White" BorderBrush="{StaticResource BorderColor}" BorderThickness="1" Margin="0,0,4,0"/>
+                                            <TextBlock Text="Còn chỗ" Foreground="{StaticResource MutedText}" FontSize="12" Margin="0,0,14,0"/>
+                                            <Border Width="12" Height="12" CornerRadius="3" Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" Margin="0,0,4,0"/>
+                                            <TextBlock Text="Gần đầy" Foreground="{StaticResource MutedText}" FontSize="12" Margin="0,0,14,0"/>
+                                            <Border Width="12" Height="12" CornerRadius="3" Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" Margin="0,0,4,0"/>
+                                            <TextBlock Text="Đã đầy" Foreground="{StaticResource MutedText}" FontSize="12" Margin="0,0,14,0"/>
+                                            <Border Width="12" Height="12" CornerRadius="3" Background="{StaticResource SoftBg}" BorderBrush="{StaticResource BorderColor}" BorderThickness="1" Margin="0,0,4,0"/>
+                                            <TextBlock Text="Đang trống" Foreground="{StaticResource MutedText}" FontSize="12"/>
+                                        </StackPanel>
+
+                                        <ItemsControl x:Name="icNgan">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <UniformGrid Columns="5"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource CellButton}" Tag="{Binding}" Click="BtnNganCard_Click">
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding TenNgan}" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                                            <TextBlock HorizontalAlignment="Center" Margin="0,2">
+                                                                <Run Text="{Binding SoHop, Mode=OneWay}"/>
+                                                                <Run Text="/"/>
+                                                                <Run Text="{Binding SucChuaToiDa, Mode=OneWay}"/>
+                                                                <Run Text=" hộp"/>
+                                                            </TextBlock>
+                                                            <TextBlock Text="{Binding TrangThai}" FontSize="12" HorizontalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <TextBlock Text="Kệ này chưa có ngăn nào." Foreground="{StaticResource MutedText}" Margin="8">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Items.Count, ElementName=icNgan}" Value="0">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabItem>
+
+                            <!-- CẤP 4: HỘP -->
+                            <TabItem Header="Hộp">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Margin="0,14,0,0">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock x:Name="tbHopCount" Text="0 / 14 hộp" VerticalAlignment="Center" Margin="0,0,10,0"
+                                                           Foreground="{StaticResource MutedText}" FontWeight="SemiBold"/>
+                                                <Button x:Name="btnSuaNganHienTai" Content="Sửa ngăn" Style="{StaticResource CustomFlatButtonMenu}"
+                                                        Height="32" Padding="10,0" Margin="0,0,6,0" Click="BtnSuaNganHienTai_Click"/>
+                                                <Button x:Name="btnXoaNganHienTai" Content="Xóa ngăn" Style="{StaticResource CustomFlatButtonMenu}" Foreground="{StaticResource DangerBrush}"
+                                                        Height="32" Padding="10,0" Margin="0,0,8,0" Click="BtnXoaNganHienTai_Click"/>
+                                                <Button x:Name="btnThemHopTop" Content="+ Thêm hộp" Style="{StaticResource CustomFlatButtonPrimary}"
+                                                        Height="32" Width="110" Click="BtnThemHop_Click"/>
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock x:Name="tbHopTitle" Text="Chọn một ngăn để xem hộp" Style="{StaticResource PanelTitle}"/>
+                                                <TextBlock x:Name="tbHopSub" Text="Các hộp lưu trữ vật lý" Style="{StaticResource PanelSub}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+
+                                        <ItemsControl x:Name="icHop">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource CardButton}" Tag="{Binding}" Click="BtnHopCard_Click">
+                                                        <StackPanel>
+                                                            <DockPanel>
+                                                                <Button DockPanel.Dock="Right" Content="⇄ Chuyển"
+                                                                        Style="{StaticResource CustomFlatButtonMenu}"
+                                                                        Padding="8,2" FontSize="11"
+                                                                        Tag="{Binding}" Click="BtnChuyenHopCard_Click"/>
+                                                                <TextBlock Text="MÃ HỘP" Style="{StaticResource CardCaption}" VerticalAlignment="Center"/>
+                                                            </DockPanel>
+                                                            <TextBlock Text="{Binding TenHop}" Style="{StaticResource CardName}" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Margin="0,4,0,0" TextWrapping="Wrap">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Text" Value="{Binding GhiChu}"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding GhiChu}" Value="">
+                                                                                <Setter Property="Text" Value="Hộp lưu trữ hồ sơ"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                            <TextBlock Text="{Binding TenLinhVuc}" Foreground="{StaticResource OkBrush}" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                                                            <TextBlock Foreground="{StaticResource MutedText}">
+                                                                <Run Text="{Binding SoHoSo, Mode=OneWay}"/>
+                                                                <Run Text=" hồ sơ bên trong"/>
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <DockPanel Margin="0,6,0,0">
+                                            <Button x:Name="btnNganSau" DockPanel.Dock="Right" Content="Ngăn sau →"
+                                                    Style="{StaticResource CustomFlatButtonMenu}" Padding="10,4" Click="BtnNganSau_Click"/>
+                                            <Button x:Name="btnNganTruoc" DockPanel.Dock="Left" Content="← Ngăn trước"
+                                                    Style="{StaticResource CustomFlatButtonMenu}" Padding="10,4" Click="BtnNganTruoc_Click"/>
+                                            <TextBlock Text="Chọn một hộp để xem hồ sơ bên trong" Foreground="{StaticResource MutedText}"
+                                                       FontStyle="Italic" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabItem>
+
+                            <!-- CẤP 5: HỒ SƠ -->
+                            <TabItem Header="Hồ sơ">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Margin="0,14,0,0">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock x:Name="tbHoSoCount" Text="0 hồ sơ" VerticalAlignment="Center" Margin="0,0,10,0"
+                                                           Foreground="{StaticResource MutedText}" FontWeight="SemiBold"/>
+                                                <Button x:Name="btnSuaHopHienTai" Content="Sửa hộp" Style="{StaticResource CustomFlatButtonMenu}"
+                                                        Height="32" Padding="10,0" Margin="0,0,6,0" Click="BtnSuaHopHienTai_Click"/>
+                                                <Button x:Name="btnXoaHopHienTai" Content="Xóa hộp" Style="{StaticResource CustomFlatButtonMenu}" Foreground="{StaticResource DangerBrush}"
+                                                        Height="32" Padding="10,0" Margin="0,0,6,0" Click="BtnXoaHopHienTai_Click"/>
+                                                <Button x:Name="btnChuyenHopHienTai" Content="⇄ Chuyển hộp" Style="{StaticResource CustomFlatButtonMenu}"
+                                                        Height="32" Padding="12,0" Margin="0,0,8,0" Click="BtnChuyenHopHienTai_Click"/>
+                                                <Button x:Name="btnThemHoSo" Content="+ Thêm hồ sơ" Style="{StaticResource CustomFlatButtonPrimary}"
+                                                        Height="32" Width="110" Click="BtnThemHoSo_Click"/>
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock x:Name="tbHoSoTitle" Text="Chọn một hộp để xem hồ sơ" Style="{StaticResource PanelTitle}"/>
+                                                <TextBlock x:Name="tbHoSoSub" Text="Vị trí lưu trữ hồ sơ" Style="{StaticResource PanelSub}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+
+                                        <ItemsControl x:Name="icHoSo">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource CardButton}" Tag="{Binding}" Click="BtnHoSoCard_Click">
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding MaHoSo}" Style="{StaticResource CardName}" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Text="{Binding TenHoSo}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                                            <TextBlock Text="{Binding TenLinhVuc}" Foreground="{StaticResource OkBrush}" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                                                            <TextBlock Foreground="{StaticResource MutedText}">
+                                                                <Run Text="{Binding TenDonVi, Mode=OneWay}"/>
+                                                                <Run Text=" · "/>
+                                                                <Run Text="{Binding SoLuongVB, Mode=OneWay}"/>
+                                                                <Run Text=" văn bản"/>
+                                                            </TextBlock>
+                                                            <TextBlock Text="{Binding GhiChu}" Foreground="{StaticResource MutedText}" FontStyle="Italic" TextWrapping="Wrap">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding GhiChu}" Value="">
+                                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <TextBlock Text="Hộp này chưa có hồ sơ nào." Foreground="{StaticResource MutedText}" Margin="8">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Items.Count, ElementName=icHoSo}" Value="0">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabItem>
+                        </TabControl>
+                    </TabItem>
+
+                    <TabItem Header="Cây">
+                        <Border Margin="0,14,0,0" BorderBrush="{StaticResource BorderColor}" BorderThickness="1"
+                                CornerRadius="6" Background="White">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Row="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="12,8">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button x:Name="btnThuGonCay" Content="Thu gọn tất cả"
+                                                    Style="{StaticResource CustomFlatButtonMenu}" Height="30" Padding="10,0" Margin="0,0,6,0"
+                                                    Click="BtnThuGonCay_Click"/>
+                                            <Button x:Name="btnTaiLaiCay" Content="↻ Tải lại"
+                                                    Style="{StaticResource CustomFlatButtonMenu}" Height="30" Padding="10,0"
+                                                    Click="BtnTaiLaiCay_Click"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="tbCayTrangThai"
+                                                   Text="Chi nhánh → Kho → Kệ → Ngăn → Hộp (bấm mũi tên hoặc nhấp đúp để mở từng cấp)"
+                                                   Foreground="{StaticResource MutedText}" VerticalAlignment="Center" FontSize="12"
+                                                   TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+                                    </DockPanel>
+                                </Border>
+
+                                <DataGrid x:Name="dgCayKho"
+                                          Grid.Row="1"
+                                          AutoGenerateColumns="False"
+                                          IsReadOnly="True"
+                                          CanUserAddRows="False"
+                                          CanUserDeleteRows="False"
+                                          CanUserSortColumns="False"
+                                          SelectionMode="Single"
+                                          SelectionUnit="FullRow"
+                                          HeadersVisibility="Column"
+                                          Style="{StaticResource CustomFlatGridView}"
+                                          Margin="0"
+                                          MaxHeight="620"
+                                          HorizontalAlignment="Stretch"
+                                          EnableRowVirtualization="True"
+                                          EnableColumnVirtualization="True"
+                                          VirtualizingPanel.IsVirtualizing="True"
+                                          VirtualizingPanel.VirtualizationMode="Recycling"
+                                          ScrollViewer.CanContentScroll="True"
+                                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                          MouseDoubleClick="DgCayKho_MouseDoubleClick">
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="Cấu trúc kho (Chi nhánh → Kho → Kệ → Ngăn → Hộp)" Width="*" MinWidth="340">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="{Binding ThutLe}">
+                                                        <Button Content="{Binding KyHieuMo}" Tag="{Binding}" Click="BtnMoDongNodeCay_Click"
+                                                                Width="22" Height="22" Padding="0" Margin="0,0,4,0"
+                                                                Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                                                FontSize="13" FontWeight="Bold" Foreground="#475569"
+                                                                VerticalContentAlignment="Center" HorizontalContentAlignment="Center">
+                                                            <Button.Style>
+                                                                <Style TargetType="Button">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding CoCon}" Value="False">
+                                                                            <Setter Property="Visibility" Value="Hidden"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Button.Style>
+                                                        </Button>
+
+                                                        <Border CornerRadius="4" Padding="6,1" Margin="0,0,8,0"
+                                                                MinWidth="68" VerticalAlignment="Center">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="Background" Value="#E2E8F0"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Loai}" Value="ChiNhanh">
+                                                                            <Setter Property="Background" Value="#1E3A5F"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Loai}" Value="Kho">
+                                                                            <Setter Property="Background" Value="#DBEAFE"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Loai}" Value="Ke">
+                                                                            <Setter Property="Background" Value="#E0F2FE"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Loai}" Value="Ngan">
+                                                                            <Setter Property="Background" Value="#D1FAE5"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Loai}" Value="Hop">
+                                                                            <Setter Property="Background" Value="#FEF3C7"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Loai}" Value="HoSo">
+                                                                            <Setter Property="Background" Value="#EDE9FE"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Loai}" Value="Tam">
+                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                            <TextBlock Text="{Binding NhanCap}" FontSize="10" FontWeight="Bold"
+                                                                       HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Foreground" Value="#334155"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding Loai}" Value="ChiNhanh">
+                                                                                <Setter Property="Foreground" Value="White"/>
+                                                                            </DataTrigger>
+                                                                            <DataTrigger Binding="{Binding Loai}" Value="Kho">
+                                                                                <Setter Property="Foreground" Value="#1D4ED8"/>
+                                                                            </DataTrigger>
+                                                                            <DataTrigger Binding="{Binding Loai}" Value="Ke">
+                                                                                <Setter Property="Foreground" Value="#0369A1"/>
+                                                                            </DataTrigger>
+                                                                            <DataTrigger Binding="{Binding Loai}" Value="Ngan">
+                                                                                <Setter Property="Foreground" Value="#047857"/>
+                                                                            </DataTrigger>
+                                                                            <DataTrigger Binding="{Binding Loai}" Value="Hop">
+                                                                                <Setter Property="Foreground" Value="#B45309"/>
+                                                                            </DataTrigger>
+                                                                            <DataTrigger Binding="{Binding Loai}" Value="HoSo">
+                                                                                <Setter Property="Foreground" Value="#6D28D9"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                        </Border>
+
+                                                        <TextBlock Text="{Binding TieuDe}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+                                                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Loai}" Value="ChiNhanh">
+                                                                            <Setter Property="FontWeight" Value="Bold"/>
+                                                                            <Setter Property="Foreground" Value="#0F172A"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Loai}" Value="Kho">
+                                                                            <Setter Property="FontWeight" Value="Bold"/>
+                                                                            <Setter Property="Foreground" Value="#1E3A5F"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Loai}" Value="HoSo">
+                                                                            <Setter Property="FontWeight" Value="Normal"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Loai}" Value="Tam">
+                                                                            <Setter Property="FontWeight" Value="Normal"/>
+                                                                            <Setter Property="FontStyle" Value="Italic"/>
+                                                                            <Setter Property="Foreground" Value="{StaticResource MutedText}"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+
+                                        <DataGridTextColumn Header="Mô tả / Lĩnh vực" Width="220" Binding="{Binding PhuDe}"/>
+                                        <DataGridTextColumn Header="Số lượng" Width="170" Binding="{Binding SoLuongText}"/>
+                                        <DataGridTextColumn Header="Sức chứa" Width="95" Binding="{Binding SucChuaText}"/>
+                                        <DataGridTemplateColumn Header="Trạng thái" Width="120">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Border CornerRadius="10" Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="#F1F5F9"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding TrangThai}" Value="">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding TrangThai}" Value="Còn chỗ">
+                                                                        <Setter Property="Background" Value="#ECFDF5"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding TrangThai}" Value="Gần đầy">
+                                                                        <Setter Property="Background" Value="#FFFBEB"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding TrangThai}" Value="Đã đầy">
+                                                                        <Setter Property="Background" Value="#FEF2F2"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding TrangThai}" FontSize="11.5" FontWeight="SemiBold">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="#475569"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding TrangThai}" Value="Còn chỗ">
+                                                                            <Setter Property="Foreground" Value="{StaticResource OkBrush}"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding TrangThai}" Value="Gần đầy">
+                                                                            <Setter Property="Foreground" Value="{StaticResource WarnBrush}"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding TrangThai}" Value="Đã đầy">
+                                                                            <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <TextBlock Grid.Row="1" Text="Không có dữ liệu phù hợp bộ lọc." FontStyle="Italic"
+                                           Foreground="{StaticResource MutedText}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Items.Count, ElementName=dgCayKho}" Value="0">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+                    </TabItem>
+
+                    <!-- TAB BẢNG (Ảo hóa dòng để cuộn mượt 60fps) -->
+                    <TabItem Header="Bảng">
+                        <Border Margin="0,14,0,0" BorderBrush="{StaticResource BorderColor}" BorderThickness="1"
+                                CornerRadius="4" Background="White">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Row="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="12,8">
+                                    <DockPanel>
+                                        <Button x:Name="btnChuyenHopBang" DockPanel.Dock="Right" Content="⇄ Chuyển hộp đã chọn"
+                                                Style="{StaticResource CustomFlatButtonPrimary}" Height="32" Padding="14,0"
+                                                Click="BtnChuyenHopBang_Click"/>
+                                        <TextBlock Text="Tích chọn hộp hoặc nhấp đúp vào dòng để xem hồ sơ bên trong"
+                                                   Foreground="{StaticResource MutedText}" VerticalAlignment="Center" FontSize="12"/>
+                                    </DockPanel>
+                                </Border>
+
+                                <DataGrid x:Name="dgHop"
+                                          Grid.Row="1"
+                                          AutoGenerateColumns="False"
+                                          IsReadOnly="True"
+                                          CanUserAddRows="False"
+                                          CanUserDeleteRows="False"
+                                          SelectionMode="Single"
+                                          SelectionUnit="FullRow"
+                                          HeadersVisibility="Column"
+                                          Style="{StaticResource CustomFlatGridView}"
+                                          Margin="0"
+                                          MaxHeight="620"
+                                          HorizontalAlignment="Stretch"
+                                          EnableRowVirtualization="True"
+                                          EnableColumnVirtualization="True"
+                                          VirtualizingPanel.IsVirtualizing="True"
+                                          VirtualizingPanel.VirtualizationMode="Recycling"
+                                          ScrollViewer.CanContentScroll="True"
+                                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                          MouseDoubleClick="DgHop_MouseDoubleClick">
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Width="46" CanUserSort="False" CanUserResize="False">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox Style="{StaticResource CustomFlatCheckBox}"
+                                                              IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="Mã hộp" Width="110" Binding="{Binding MaHop}"/>
+                                        <DataGridTextColumn Header="Tên hộp" Width="*" MinWidth="200" Binding="{Binding TenHop}"/>
+                                        <DataGridTextColumn Header="Lĩnh vực" Width="160" Binding="{Binding LinhVuc}"/>
+                                        <DataGridTextColumn Header="Vị trí" Width="220" Binding="{Binding ViTri}"/>
+                                        <DataGridTextColumn Header="Số hồ sơ" Width="110" Binding="{Binding SoTaiLieu}"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <TextBlock Grid.Row="1" Text="Chưa có hộp nào để hiển thị." FontStyle="Italic" Foreground="{StaticResource MutedText}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Items.Count, ElementName=dgHop}" Value="0">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+                    </TabItem>
+                </TabControl>
+
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

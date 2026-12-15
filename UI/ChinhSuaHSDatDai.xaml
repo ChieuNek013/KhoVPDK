@@ -1,0 +1,457 @@
+﻿<Window x:Class="UI.ChinhSuaHSDatDai"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:UI"
+        mc:Ignorable="d"
+        Title="Chỉnh sửa hồ sơ" Width="1150" Height="820" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="#F1F5F9">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="BorderColor" Color="#CBD5E0"/>
+        <SolidColorBrush x:Key="PrimaryBlue" Color="#0B509E"/>
+        <SolidColorBrush x:Key="TextColor" Color="#333333"/>
+        <SolidColorBrush x:Key="MutedText" Color="#64748B"/>
+
+        <Style x:Key="CardStyle" TargetType="Border" BasedOn="{StaticResource CommonFormCardStyle}">
+            <Setter Property="Margin" Value="0,0,0,15"/>
+        </Style>
+
+        <Style x:Key="CardHeaderStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Margin" Value="0,0,0,20"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryBlue}"/>
+        </Style>
+
+        <Style x:Key="LabelStyle" TargetType="TextBlock" BasedOn="{StaticResource CommonFieldLabelStyle}"/>
+
+        <Style x:Key="CustomFlatButton" TargetType="Button">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CustomFlatButtonPrimary" TargetType="Button" BasedOn="{StaticResource CustomFlatButton}">
+            <Setter Property="Background" Value="{StaticResource PrimaryBlue}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="8,8"/>
+            <Setter Property="Margin" Value="0,0,0,15"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- TIÊU ĐỀ: mã hồ sơ chỉ xem, không sửa -->
+        <Border Grid.Row="0" Background="White" BorderBrush="{StaticResource BorderColor}" BorderThickness="0,0,0,1" Padding="20,15">
+            <Grid>
+                <TextBlock Text="Chỉnh sửa thông tin hồ sơ" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextColor}" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock Text="Mã hồ sơ: " Foreground="{StaticResource MutedText}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="txtMaHoSo" FontWeight="Bold" Foreground="{StaticResource PrimaryBlue}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer x:Name="svChinh" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20">
+            <StackPanel MaxWidth="1400" HorizontalAlignment="Stretch">
+
+                <!-- KHỐI 1: THÔNG TIN ĐỊNH DANH HỒ SƠ -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="1. Thông tin định danh hồ sơ" Style="{StaticResource CardHeaderStyle}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="40"/>
+                                <ColumnDefinition Width="1*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Cột trái -->
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Số hồ sơ *" Style="{StaticResource LabelStyle}"/>
+                                <TextBox x:Name="txtSoHoSo" Tag="Nhập số hồ sơ" MaxLength="50" Style="{StaticResource CustomFlatTextBox}"/>
+                                <TextBlock Text="Tên hồ sơ *" Style="{StaticResource LabelStyle}"/>
+                                <TextBox x:Name="txtTenHoSo" Tag="Nhập tên hồ sơ" MaxLength="250" Style="{StaticResource CustomFlatTextBox}"/>
+                            </StackPanel>
+
+                            <!-- Cột phải -->
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Số QĐ cấp giấy" Style="{StaticResource LabelStyle}"/>
+                                <TextBox x:Name="txtSoQD" Tag="Nhập số quyết định" MaxLength="50" Style="{StaticResource CustomFlatTextBox}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1*"/>
+                                        <ColumnDefinition Width="15"/>
+                                        <ColumnDefinition Width="1*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Nhóm hồ sơ" Style="{StaticResource LabelStyle}"/>
+                                        <ComboBox x:Name="cboNhomHS" BorderThickness="1" Style="{StaticResource CustomFlatComboBox}"
+                                                  SelectionChanged="CboNhomHS_SelectionChanged"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Loại hồ sơ *" Style="{StaticResource LabelStyle}"/>
+                                        <ComboBox x:Name="cboLoaiHS" BorderThickness="1" Style="{StaticResource CustomFlatComboBox}"
+                                                  SelectionChanged="CboLoaiHS_SelectionChanged"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- KHỐI 2: ĐỊA GIỚI HÀNH CHÍNH & THỬA ĐẤT -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="2. Vị trí không gian &amp; Thông tin thửa đất" Style="{StaticResource CardHeaderStyle}"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="40"/>
+                                <ColumnDefinition Width="1.5*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- BÊN TRÁI: ĐƠN VỊ HÀNH CHÍNH -->
+                            <StackPanel>
+                                <TextBlock Text="Đơn vị hành chính cũ " Style="{StaticResource LabelStyle}" Foreground="{StaticResource MutedText}"/>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="1*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="1*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="cboTinhCu" Grid.Column="0" Tag="Chọn tỉnh/thành phố" BorderThickness="1" Style="{StaticResource CustomFlatComboBox}"
+                                              SelectionChanged="CboTinhCu_SelectionChanged"/>
+                                    <ComboBox x:Name="cboHuyenCu" Grid.Column="2" Tag="Chọn quận/huyện" BorderThickness="1" Style="{StaticResource CustomFlatComboBox}"
+                                              SelectionChanged="CboHuyenCu_SelectionChanged"/>
+                                    <ComboBox x:Name="cboDVHCCu" Grid.Column="4" Tag="Chọn xã/phường" BorderThickness="1" Style="{StaticResource CustomFlatComboBox}"
+                                              SelectionChanged="CboDVHCCu_SelectionChanged"/>
+                                </Grid>
+
+                                <Rectangle Height="1" Fill="{StaticResource BorderColor}" Margin="0,5,0,15"/>
+
+                                <TextBlock Text="Đơn vị hành chính hiện tại" Style="{StaticResource LabelStyle}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="1.5*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="cboTinh" Grid.Column="0" Tag="Chọn tỉnh/thành phố" Style="{StaticResource CustomFlatComboBox}" BorderThickness="1" Margin="0"/>
+                                    <ComboBox x:Name="cboDVHC" Grid.Column="2" Tag="Chọn Xã/Phường" Style="{StaticResource CustomFlatComboBox}" BorderThickness="1" Margin="0"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- BÊN PHẢI: DANH SÁCH THỬA ĐẤT -->
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Danh sách thửa đất" Style="{StaticResource LabelStyle}"/>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="1*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="1.2*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="1.6*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="80"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Số tờ" Style="{StaticResource LabelStyle}"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Số thửa" Style="{StaticResource LabelStyle}"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="4" Text="Diện tích (vd 1.250,5)" Style="{StaticResource LabelStyle}"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="6" Text="Loại đất" Style="{StaticResource LabelStyle}"/>
+
+                                    <TextBox x:Name="txtSoTo" Grid.Row="1" Grid.Column="0" Margin="0" MaxLength="9"
+                                             Tag="Nhập số tờ"
+                                             Style="{StaticResource CustomFlatTextBox}" HorizontalContentAlignment="Center"
+                                             PreviewTextInput="SoNguyen_PreviewTextInput"/>
+                                    <TextBox x:Name="txtSoThua" Grid.Row="1" Grid.Column="2" Margin="0" MaxLength="9"
+                                             Tag="Nhập số thửa"
+                                             Style="{StaticResource CustomFlatTextBox}" HorizontalContentAlignment="Center"
+                                             PreviewTextInput="SoNguyen_PreviewTextInput"/>
+                                    <TextBox x:Name="txtDienTich" Grid.Row="1" Grid.Column="4" Margin="0" MaxLength="20"
+                                             Tag="Nhập diện tích"
+                                             Style="{StaticResource CustomFlatTextBox}" HorizontalContentAlignment="Right"
+                                             PreviewTextInput="SoThuc_PreviewTextInput"/>
+                                    <ComboBox x:Name="cboLoaiDat" Grid.Row="1" Grid.Column="6" Margin="0"
+                                              Tag="Chọn loại đất"
+                                              Style="{StaticResource CustomFlatComboBox}"
+                                              IsReadOnly="True"
+                                              IsTextSearchEnabled="False"
+                                              PreviewMouseLeftButtonDown="CboLoaiDat_PreviewMouseLeftButtonDown"
+                                              SelectionChanged="CboLoaiDat_SelectionChanged"
+                                              DropDownClosed="CboLoaiDat_DropDownClosed">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <CheckBox Style="{StaticResource CustomFlatCheckBox}"
+                                                          Content="{Binding HienThi}"
+                                                          IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                          HorizontalAlignment="Stretch"
+                                                          Click="ChkLoaiDat_Click" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+
+                                    <Button x:Name="btnThemThua" Grid.Row="1" Grid.Column="8" Content="+ Thêm"
+                                            Style="{StaticResource CustomFlatButtonPrimary}" FontWeight="Bold"
+                                            Click="BtnThemThua_Click"/>
+                                </Grid>
+
+                                <Border BorderBrush="{StaticResource BorderColor}" BorderThickness="1" CornerRadius="4" Height="150">
+                                    <DataGrid x:Name="dgThuaDat"
+                                              AutoGenerateColumns="False"
+                                              CanUserAddRows="False"
+                                              IsReadOnly="True"
+                                              SelectionMode="Single"
+                                              HeadersVisibility="Column"
+                                              Background="White"
+                                              RowBackground="White"
+                                              AlternatingRowBackground="#F8FAFC"
+                                              BorderThickness="0"
+                                              GridLinesVisibility="Horizontal"
+                                              HorizontalGridLinesBrush="{StaticResource BorderColor}">
+
+                                        <DataGrid.Resources>
+                                            <Style TargetType="DataGridColumnHeader">
+                                                <Setter Property="Background" Value="#F1F5F9"/>
+                                                <Setter Property="Foreground" Value="{StaticResource MutedText}"/>
+                                                <Setter Property="FontWeight" Value="Bold"/>
+                                                <Setter Property="Padding" Value="10,8"/>
+                                                <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+                                                <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                                            </Style>
+                                            <Style TargetType="DataGridCell">
+                                                <Setter Property="Padding" Value="10,8"/>
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="DataGridCell">
+                                                            <Border Padding="{TemplateBinding Padding}" BorderBrush="Transparent" BorderThickness="0" Background="{TemplateBinding Background}">
+                                                                <ContentPresenter VerticalAlignment="Center"/>
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter Property="Background" Value="#E2E8F0"/>
+                                                        <Setter Property="Foreground" Value="Black"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </DataGrid.Resources>
+
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Số tờ" Width="*" Binding="{Binding SoTo}">
+                                                <DataGridTextColumn.ElementStyle>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                    </Style>
+                                                </DataGridTextColumn.ElementStyle>
+                                            </DataGridTextColumn>
+
+                                            <DataGridTextColumn Header="Số thửa" Width="*" Binding="{Binding SoThua}">
+                                                <DataGridTextColumn.ElementStyle>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                    </Style>
+                                                </DataGridTextColumn.ElementStyle>
+                                            </DataGridTextColumn>
+
+                                            <DataGridTextColumn Header="Diện tích (m²)" Width="1.2*"
+                                                                Binding="{Binding DienTich, StringFormat=N2, ConverterCulture=vi-VN}">
+                                                <DataGridTextColumn.ElementStyle>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                    </Style>
+                                                </DataGridTextColumn.ElementStyle>
+                                            </DataGridTextColumn>
+
+                                            <DataGridTextColumn Header="Loại đất" Width="1.8*" Binding="{Binding LoaiDatHienThi}"/>
+
+                                            <DataGridTemplateColumn Width="40">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <Button Content="✕" Foreground="Red" Background="Transparent" BorderThickness="0"
+                                                                Cursor="Hand" ToolTip="Xóa dòng này" FontSize="14" FontWeight="Bold"
+                                                                Click="XoaThua_Click"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Border>
+
+                                <Grid Margin="0,8,0,0">
+                                    <TextBlock x:Name="txtTongThua" Text="Tổng số: 0 thửa" Foreground="{StaticResource MutedText}" FontSize="12"/>
+                                    <TextBlock x:Name="txtTongDienTich" Text="Tổng diện tích: 0,00 m²" HorizontalAlignment="Right"
+                                               Foreground="{StaticResource PrimaryBlue}" FontWeight="Bold" FontSize="13"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- KHỐI 3: LƯU TRỮ VẬT LÝ & METADATA -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="3. Lưu trữ vật lý &amp; Metadata" Style="{StaticResource CardHeaderStyle}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="30"/>
+                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="30"/>
+                                <ColumnDefinition Width="1*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Cột 1: vị trí lưu trữ -->
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Kho lưu trữ" Style="{StaticResource LabelStyle}"/>
+                                <ComboBox x:Name="cboKho" Tag="Chọn kho lưu trữ" Style="{StaticResource CustomFlatComboBox}" BorderThickness="1"
+                                          SelectionChanged="CboKho_SelectionChanged"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="1*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Kệ/Dãy" Style="{StaticResource LabelStyle}"/>
+                                        <ComboBox x:Name="cboKe" Tag="Chọn kệ" Style="{StaticResource CustomFlatComboBox}" BorderThickness="1"
+                                                  SelectionChanged="CboKe_SelectionChanged"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Ngăn/Tầng" Style="{StaticResource LabelStyle}"/>
+                                        <ComboBox x:Name="cboNgan" Tag="Chọn ngăn" Style="{StaticResource CustomFlatComboBox}" BorderThickness="1"
+                                                  SelectionChanged="CboNgan_SelectionChanged"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="Hộp số" Style="{StaticResource LabelStyle}"/>
+                                <ComboBox x:Name="cboHop" Tag="Chọn hộp" Style="{StaticResource CustomFlatComboBox}" BorderThickness="1" Margin="0"/>
+                            </StackPanel>
+
+                            <!-- Cột 2: số lượng, phạm vi -->
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Số lượng tài liệu" Style="{StaticResource LabelStyle}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="16*"/>
+                                        <ColumnDefinition Width="115*"/>
+                                        <ColumnDefinition Width="5"/>
+                                        <ColumnDefinition Width="131*"/>
+                                        <ColumnDefinition Width="5"/>
+                                        <ColumnDefinition Width="131*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,5,0">
+                                        <TextBlock Text="Văn bản" FontSize="11" Foreground="{StaticResource MutedText}" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="txtSLVB" Tag="Nhập số lượng văn bản" MaxLength="9" HorizontalContentAlignment="Center"
+                                                 PreviewTextInput="SoNguyen_PreviewTextInput"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="3">
+                                        <TextBlock Text="Tờ" FontSize="11" Foreground="{StaticResource MutedText}" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="txtSLTo" Tag="Nhập số lượng tờ" MaxLength="9" HorizontalContentAlignment="Center"
+                                                 PreviewTextInput="SoNguyen_PreviewTextInput"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4" Grid.ColumnSpan="2" Margin="5,0,0,0">
+                                        <TextBlock Text="Trang" FontSize="11" Foreground="{StaticResource MutedText}" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="txtSLTrang" Tag="Nhập số lượng trang" MaxLength="9" HorizontalContentAlignment="Center"
+                                                 PreviewTextInput="SoNguyen_PreviewTextInput"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="Phạm vi cung cấp *" Style="{StaticResource LabelStyle}"/>
+                                <ComboBox x:Name="cboPhamVi" Tag="Chọn phạm vi cung cấp" Style="{StaticResource CustomFlatComboBox}" BorderThickness="1" Margin="0"/>
+
+                            </StackPanel>
+
+                            <!-- Cột 3: thời gian, thời hạn, ghi chú -->
+                            <StackPanel Grid.Column="4">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="1*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Ngày bắt đầu" Style="{StaticResource LabelStyle}"/>
+                                        <DatePicker x:Name="dpNgayBatDau" Style="{StaticResource CustomFlatDatePicker}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Ngày kết thúc" Style="{StaticResource LabelStyle}"/>
+                                        <DatePicker x:Name="dpNgayKetThuc" Style="{StaticResource CustomFlatDatePicker}"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="Thời hạn bảo quản *" Style="{StaticResource LabelStyle}"/>
+                                <ComboBox x:Name="cboThoiHan" Tag="Chọn thời hạn bảo quản" Style="{StaticResource CustomFlatComboBox}" BorderThickness="1"/>
+                                <TextBlock Text="Ghi chú thêm" Style="{StaticResource LabelStyle}"/>
+                                <TextBox x:Name="txtGhiChu" MaxLength="250" Height="34" Margin="0"
+                                         Style="{StaticResource CustomFlatTextBox.Multiline}"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- THANH NÚT DƯỚI CÙNG -->
+        <Border Grid.Row="2" Background="White" BorderBrush="{StaticResource BorderColor}" BorderThickness="0,1,0,0" Padding="20,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="btnHuy" Content="Hủy" Style="{StaticResource CustomFlatButton}"
+                        BorderThickness="1" BorderBrush="{StaticResource BorderColor}" Background="White"
+                        Margin="0,0,15,0" Height="40" Width="140" Click="BtnHuy_Click"/>
+                <Button x:Name="btnLuu" Content="LƯU THAY ĐỔI" Style="{StaticResource CustomFlatButtonPrimary}"
+                        Height="40" Width="140" FontSize="14" FontWeight="Bold" Click="BtnLuu_Click"/>
+            </StackPanel>
+        </Border>
+
+    </Grid>
+</Window>

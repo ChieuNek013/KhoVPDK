@@ -1,0 +1,297 @@
+<UserControl x:Class="UI.DanhMucBanDo"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:UI"
+        mc:Ignorable="d"
+        Background="White" Height="auto" Width="auto">
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="BorderColor" Color="#CBD5E0"/>
+        <SolidColorBrush x:Key="PrimaryBlue" Color="#0B509E"/>
+        <SolidColorBrush x:Key="TextColor" Color="#333333"/>
+        <SolidColorBrush x:Key="MutedText" Color="#64748B"/>
+        <SolidColorBrush x:Key="DangerColor" Color="#DC2626"/>
+        <SolidColorBrush x:Key="SoftBg" Color="#F8FAFC"/>
+
+        <Style x:Key="MucLucStatTile" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="MinWidth" Value="170"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+        </Style>
+        <Style x:Key="MucLucStatValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#1E3A5F"/>
+        </Style>
+        <Style x:Key="MucLucStatCaption" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+        <Style x:Key="SubLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedText}"/>
+            <Setter Property="Margin" Value="0,0,0,3"/>
+        </Style>
+        <Style x:Key="ReadOnlyBox" TargetType="TextBox" BasedOn="{StaticResource CustomFlatTextBox}">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Background" Value="#EEF2F7"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryBlue}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Padding" Value="6,6"/>
+            <Setter Property="Width" Value="76"/>
+            <Setter Property="Text" Value="0"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="White">
+        <StackPanel Margin="20,20,20,16">
+
+            <Grid x:Name="RecordDetailsViewTL"/>
+
+            <!-- 1. Tiêu đề trang + nút thêm -->
+            <Border BorderBrush="#94A3B8" BorderThickness="0,0,0,1" Padding="0,0,0,10" Margin="0,0,0,20">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <TextBlock Text="DANH MỤC TỜ BẢN ĐỒ" FontSize="18" FontFamily="Segoe UI" FontWeight="Bold" Foreground="#1E3A5F"/>
+                        <TextBlock Text="Các tờ bản đồ của hồ sơ và số liệu tổng hợp theo tỷ lệ" FontSize="13" Foreground="#475569" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Thêm mục lục" Style="{StaticResource CustomFlatButtonPrimary}"
+                            Width="120" Height="30" Margin="20,0,0,0" VerticalAlignment="Center" Click="BtnThem_Click"/>
+                </Grid>
+            </Border>
+
+            <!-- 2. Tổng hợp tự động (gọn) -->
+            <Border Background="{StaticResource SoftBg}" BorderBrush="{StaticResource BorderColor}" BorderThickness="1"
+                    CornerRadius="4" Padding="12,8,12,2" Margin="0,0,0,16">
+                <StackPanel>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Tổng hợp tự động" FontWeight="Bold" FontSize="12" Foreground="{StaticResource TextColor}"/>
+                            <TextBlock Text="· tính từ danh sách tờ bản đồ bên dưới" FontSize="11"
+                                       Foreground="{StaticResource MutedText}" Margin="8,1,0,0"/>
+                        </StackPanel>
+
+                        <TextBlock x:Name="txtTongSoThua" Grid.Column="1" Text="Tổng số thửa: 0"
+                                   Foreground="{StaticResource PrimaryBlue}" FontWeight="Bold" FontSize="12"
+                                   VerticalAlignment="Center" Margin="16,0,0,0"/>
+                    </Grid>
+
+                    <Rectangle Height="1" Fill="{StaticResource BorderColor}" Margin="0,8,0,8"/>
+
+                    <!-- Các ô số liệu tự xuống dòng khi cửa sổ hẹp -->
+                    <WrapPanel>
+                        <Border Style="{StaticResource MucLucStatTile}" Padding="10,4" MinWidth="0" Margin="0,0,8,6" BorderBrush="{StaticResource PrimaryBlue}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Tổng số tờ" Style="{StaticResource MucLucStatCaption}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource PrimaryBlue}"
+                                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBox x:Name="txtTongToBanDo" Style="{StaticResource ReadOnlyBox}"
+                                         Width="48" Height="24" MinHeight="0" Padding="2,0" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource MucLucStatTile}" Padding="10,4" MinWidth="0" Margin="0,0,8,6">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Tỷ lệ:500" Style="{StaticResource MucLucStatCaption}" FontSize="11"
+                                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBox x:Name="txtTongTyLe500" Style="{StaticResource ReadOnlyBox}"
+                                         Width="48" Height="24" MinHeight="0" Padding="2,0" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource MucLucStatTile}" Padding="10,4" MinWidth="0" Margin="0,0,8,6">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Tỷ lệ:1000" Style="{StaticResource MucLucStatCaption}" FontSize="11"
+                                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBox x:Name="txtTongTyLe1000" Style="{StaticResource ReadOnlyBox}"
+                                         Width="48" Height="24" MinHeight="0" Padding="2,0" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource MucLucStatTile}" Padding="10,4" MinWidth="0" Margin="0,0,8,6">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Tỷ lệ:2000" Style="{StaticResource MucLucStatCaption}" FontSize="11"
+                                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBox x:Name="txtTongTyLe2000" Style="{StaticResource ReadOnlyBox}"
+                                         Width="48" Height="24" MinHeight="0" Padding="2,0" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource MucLucStatTile}" Padding="10,4" MinWidth="0" Margin="0,0,8,6">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Tỷ lệ:5000" Style="{StaticResource MucLucStatCaption}" FontSize="11"
+                                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBox x:Name="txtTongTyLe5000" Style="{StaticResource ReadOnlyBox}"
+                                         Width="48" Height="24" MinHeight="0" Padding="2,0" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource MucLucStatTile}" Padding="10,4" MinWidth="0" Margin="0,0,8,6">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Tỷ lệ:10000" Style="{StaticResource MucLucStatCaption}" FontSize="11"
+                                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBox x:Name="txtTongTyLe10000" Style="{StaticResource ReadOnlyBox}"
+                                         Width="48" Height="24" MinHeight="0" Padding="2,0" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 3. Danh sách tờ bản đồ -->
+            <TextBlock Text="Danh sách tờ bản đồ" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextColor}" Margin="0,0,0,10"/>
+
+            <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="4" Background="White">
+                <StackPanel>
+
+                    <DataGrid x:Name="dgPerson"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow"
+                              Style="{StaticResource CustomFlatGridView}"
+                              Margin="0"
+                              MaxHeight="620"
+                              HorizontalAlignment="Stretch"
+                              EnableRowVirtualization="True"
+                              EnableColumnVirtualization="True"
+                              VirtualizingPanel.IsVirtualizing="True"
+                              VirtualizingPanel.VirtualizationMode="Recycling"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              ScrollViewer.CanContentScroll="True">
+
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="STT" Binding="{Binding Stt}" Width="70"/>
+                            <DataGridTextColumn Header="Tờ số" Binding="{Binding ToSo}" Width="*" MinWidth="80"/>
+                            <DataGridTextColumn Header="Tổng thửa" Binding="{Binding TongThua}" Width="*" MinWidth="90"/>
+                            <DataGridTextColumn Header="Tỷ lệ" Binding="{Binding TyLe}" Width="*" MinWidth="90"/>
+                            <DataGridTextColumn Header="Ngày đo vẽ" Binding="{Binding NgayDoVe, StringFormat=dd/MM/yyyy}" Width="1.2*" MinWidth="110"/>
+                            <DataGridTextColumn Header="Tình trạng" Binding="{Binding TinhTrang}" Width="1.2*" MinWidth="110"/>
+                            <DataGridTextColumn Header="Ghi chú" Binding="{Binding GhiChu}" Width="1.5*" MinWidth="140"/>
+                            <DataGridTemplateColumn Header="File " Width="230" MinWidth="200">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <DockPanel VerticalAlignment="Center">
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,0,0,0">
+                                                <Button Click="BtnThemHoacDoiFileDgn_Click" Padding="6,2" FontSize="11" Cursor="Hand" ToolTip="Gắn / đổi file DGN">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource CustomFlatButton}">
+                                                            <Setter Property="Content" Value="Gắn DGN"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding CoFile}" Value="True">
+                                                                    <Setter Property="Content" Value="Đổi"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                                <Button Content="Gỡ" Click="BtnGoFileDgn_Click" Padding="6,2" FontSize="11" Margin="4,0,0,0"
+                                                        Foreground="#DC2626" Cursor="Hand" ToolTip="Gỡ">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource CustomFlatButton}">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding CoFile}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                            </StackPanel>
+                                            <Button Click="BtnXemFileDgn_Click" Background="Transparent" BorderThickness="0"
+                                                    Padding="0" HorizontalContentAlignment="Left" Cursor="Hand"
+                                                    ToolTip="{Binding TenFileHienThi}">
+                                                <Button.Style>
+                                                    <Style TargetType="Button">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding CoFile}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                                <TextBlock Text="{Binding TenFileHienThi}" Foreground="#1D4ED8"
+                                                           TextDecorations="Underline" TextTrimming="CharacterEllipsis"/>
+                                            </Button>
+                                            <TextBlock Text="Chưa có file" Foreground="#94A3B8" FontStyle="Italic" VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding CoFile}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Thao Tác" Width="130">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Button Content="Sửa" Click="BtnSua_Click" Style="{StaticResource CustomFlatButton}"
+                                                    Width="50" Height="24" Margin="0,0,6,0" Cursor="Hand"/>
+                                            <Button Content="Xóa" Click="BtnXoa_Click" Style="{StaticResource CustomFlatButton}"
+                                                    Width="50" Height="24" Foreground="#DC2626" Cursor="Hand"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Thông báo khi chưa có dữ liệu (tự ẩn khi bảng có dòng) -->
+                    <StackPanel HorizontalAlignment="Center" Margin="0,28,0,28">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Items.Count, ElementName=dgPerson}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="Chưa có tờ bản đồ nào trong danh mục." FontStyle="Italic"
+                                   Foreground="#64748B" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Bấm &quot;Thêm mục lục&quot; để bắt đầu." FontSize="11"
+                                   Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                    </StackPanel>
+
+                    <!-- Phân trang -->
+                    <Border BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,10">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <StackPanel x:Name="PageButtonsPanel" Orientation="Horizontal" Margin="0,0,20,0"/>
+                            <TextBlock Text="Nhập trang:" VerticalAlignment="Center" Margin="0,0,5,0" FontWeight="SemiBold" Foreground="#334155"/>
+                            <TextBox x:Name="txtPageNumber" Width="40" Height="25" TextAlignment="Center" VerticalContentAlignment="Center"/>
+                            <TextBlock x:Name="tbTotalPages" Text="/ 1" VerticalAlignment="Center" Margin="5,0,0,0" Foreground="#334155"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </Grid>
+</UserControl>

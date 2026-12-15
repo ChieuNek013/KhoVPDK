@@ -1,0 +1,187 @@
+<UserControl x:Class="UI.TraCuuHoSoCuPhienBanKhac"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:UI"
+        mc:Ignorable="d"
+             Background="White"
+      >
+    <UserControl.Resources>
+       
+        <SolidColorBrush x:Key="TextDark" Color="#0F172A"/>
+        <SolidColorBrush x:Key="TextMuted" Color="#64748B"/>
+        <SolidColorBrush x:Key="BorderColor" Color="#E2E8F0"/>
+
+       
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextDark}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        
+        <Style x:Key="StatCard" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+
+       
+        <Style x:Key="ActionBtn" TargetType="Button">
+            <Setter Property="Background" Value="#EEF2FF"/>
+            <Setter Property="Foreground" Value="#4F46E5"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,20">
+            <StackPanel>
+                <TextBlock Text="Theo dõi mượn trả" FontSize="22" FontWeight="Bold"/>
+                <TextBlock Text="Quản lý hồ sơ đang được mượn và cảnh báo quá hạn." FontSize="13" Foreground="{StaticResource TextMuted}" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="1*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource StatCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="40" Height="40" Background="#EEF2FF" CornerRadius="20" Margin="0,0,12,0">
+                       
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Đang mượn" FontSize="13" Foreground="{StaticResource TextMuted}"/>
+                        <TextBlock FontSize="20" FontWeight="Bold"><Run Text="45"/> <Run Text="hồ sơ" FontSize="13" Foreground="{StaticResource TextMuted}" FontWeight="Normal"/></TextBlock>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource StatCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="40" Height="40" Background="#FEF2F2" CornerRadius="20" Margin="0,0,12,0">
+                        
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Quá hạn" FontSize="13" Foreground="{StaticResource TextMuted}"/>
+                        <TextBlock FontSize="20" FontWeight="Bold"><Run Text="12"/> <Run Text="hồ sơ" FontSize="13" Foreground="{StaticResource TextMuted}" FontWeight="Normal"/></TextBlock>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="4" Style="{StaticResource StatCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="40" Height="40" Background="#ECFDF5" CornerRadius="20" Margin="0,0,12,0">
+                        
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Đã trả (Tháng này)" FontSize="13" Foreground="{StaticResource TextMuted}"/>
+                        <TextBlock FontSize="20" FontWeight="Bold"><Run Text="128"/> <Run Text="hồ sơ" FontSize="13" Foreground="{StaticResource TextMuted}" FontWeight="Normal"/></TextBlock>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+      
+        <Grid Grid.Row="2" Background="White">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition MaxHeight="500"/>
+                </Grid.RowDefinitions>
+
+               
+                <StackPanel Grid.Row="0" Orientation="Horizontal">
+                    <TextBox  Style="{StaticResource CustomFlatTextBox}" BorderThickness="1.5" Height="30" Width="300" Tag="Tìm kiếm nhanh"/>
+                    <ComboBox Margin="10,0,0,0" Width="140" SelectedIndex="0" Style="{StaticResource CustomFlatComboBox}" BorderThickness="1">
+                        <ComboBoxItem Content="Đang mượn"/>
+                        <ComboBoxItem Content="Tất cả"/>
+                    </ComboBox>
+                </StackPanel>
+
+
+                <Grid Grid.Row="1" Margin="0,10,0,0">
+
+                        <DataGrid x:Name="dgPerson"   
+                           AutoGenerateColumns="False"
+                           IsReadOnly="True"
+                           CanUserAddRows="False"
+                           CanUserDeleteRows="False"
+                           SelectionMode="Single"
+                           SelectionUnit="FullRow" 
+                          Style="{StaticResource CustomFlatGridView}"  
+                           FrozenColumnCount="1"
+                           HorizontalAlignment="Stretch"
+                           ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                           ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                           ScrollViewer.CanContentScroll="False">                   
+
+
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Chọn" Width="80">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"   HorizontalAlignment="Center"   VerticalAlignment="Center"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="STT" Binding="{Binding }" Width="65" />
+                            <DataGridTextColumn Header="Mã hô sơ" Binding="{Binding }" Width="100"/>
+                            <DataGridTextColumn Header="Số hồ sơ" Binding="{Binding }" Width="150" />
+                            <DataGridTextColumn Header="Loại Hồ Sơ" Binding="{Binding }" Width="150" />
+                            <DataGridTextColumn Header="Nhóm Hồ Sơ" Binding="{Binding }" Width="150"/>
+
+                            <DataGridTextColumn Header="Kho" Width="100" Binding="{Binding Kho}"/>
+                            <DataGridTextColumn Header="Ngăn" Width="100" Binding="{Binding Ngan}"/>
+                            <DataGridTextColumn Header="Kệ" Width="100" Binding="{Binding Ke}"/>
+
+                            <DataGridTextColumn Header="Ghi Chú" Binding="{Binding GhiChu}" Width="150"/>
+                            <DataGridTextColumn Header="Thao tác" Binding="{Binding Xem}" Width="60" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

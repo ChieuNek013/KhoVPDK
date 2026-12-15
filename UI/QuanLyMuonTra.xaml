@@ -1,0 +1,37 @@
+<UserControl x:Class="UI.QuanLyMuonTra"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:UI"
+        mc:Ignorable="d"
+        Loaded="UserControl_Loaded"  
+        Height="auto" Width="auto">
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="ColorPrimaryLight" Color="#EEF2FF"/>
+        <SolidColorBrush x:Key="ColorTextMain" Color="#1F2937"/>
+        <SolidColorBrush x:Key="ColorTextMuted" Color="#6B7280"/>
+        <SolidColorBrush x:Key="ColorBorder" Color="#E5E7EB"/>
+    </UserControl.Resources>
+
+    <DockPanel Background="White">
+        <Border DockPanel.Dock="Top" Background="White" Height="65" BorderBrush="{StaticResource ColorBorder}" BorderThickness="0,0,0,1">
+            <Grid Margin="30,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <TextBlock Text="📄" Foreground="{StaticResource Brush.Accent.Primary}" FontSize="20" Margin="0,0,8,0"/>
+                    <TextBlock Text="Mượn Trả Hồ Sơ" Foreground="#0F172A" FontWeight="Bold" FontSize="18"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <RadioButton  Content="🔍 Tra cứu" IsChecked="True" Click="OpenTraCuuMuonTra_Click" Margin="10,0" VerticalAlignment="Center" Height="40" Width="120" Style="{StaticResource CustomFlatToggleButton}"/>
+                    <RadioButton Content="🛒 Phiếu mượn" Click="OpenWindow1_Click" Margin="10,0" VerticalAlignment="Center" Height="40" Width="120" Style="{StaticResource CustomFlatToggleButton}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Margin="10">
+            <!-- Để trống để C# tự thêm con vào -->
+            <ScrollViewer x:Name="MuonTraView"></ScrollViewer>
+        </Grid>
+    </DockPanel>
+</UserControl>

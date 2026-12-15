@@ -1,0 +1,624 @@
+<UserControl x:Class="UI.NhapVanBanHoSo"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:UI"
+        mc:Ignorable="d"
+        d:DesignHeight="760" d:DesignWidth="1150" Background="#F1F5F9">
+
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="BorderColor" Color="#CBD5E0"/>
+        <SolidColorBrush x:Key="PrimaryBlue" Color="#0B509E"/>
+        <SolidColorBrush x:Key="TextColor" Color="#333333"/>
+        <SolidColorBrush x:Key="MutedText" Color="#64748B"/>
+
+        <Style x:Key="CardStyle" TargetType="Border" BasedOn="{StaticResource CommonFormCardStyle}"/>
+
+        <Style x:Key="CardHeaderStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Margin" Value="0,0,0,15"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryBlue}"/>
+        </Style>
+
+        <!-- ===== THẺ FILE PDF: màu & nút đổi theo bdFileCard.Tag (Trong / DaChon / DaCoFile / SeGo) ===== -->
+        <Style x:Key="TheFileCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="#F8FAFC"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/> 
+            <Style.Triggers>
+                <Trigger Property="Tag" Value="DaChon">
+                    <Setter Property="Background" Value="#EFF6FF"/>
+                    <Setter Property="BorderBrush" Value="#93C5FD"/>
+                </Trigger>
+                <Trigger Property="Tag" Value="DaCoFile">
+                    <Setter Property="Background" Value="#EFF6FF"/>
+                    <Setter Property="BorderBrush" Value="#93C5FD"/>
+                </Trigger>
+                <Trigger Property="Tag" Value="SeGo">
+                    <Setter Property="Background" Value="#FEF2F2"/>
+                    <Setter Property="BorderBrush" Value="#FCA5A5"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="BadgePdfBorderStyle" TargetType="Border">
+            <Setter Property="Background" Value="#E2E8F0"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, ElementName=bdFileCard}" Value="DaChon">
+                    <Setter Property="Background" Value="#DBEAFE"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, ElementName=bdFileCard}" Value="DaCoFile">
+                    <Setter Property="Background" Value="#FEE2E2"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, ElementName=bdFileCard}" Value="SeGo">
+                    <Setter Property="Background" Value="#FEE2E2"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="BadgePdfTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, ElementName=bdFileCard}" Value="DaChon">
+                    <Setter Property="Foreground" Value="#1D4ED8"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, ElementName=bdFileCard}" Value="DaCoFile">
+                    <Setter Property="Foreground" Value="#DC2626"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, ElementName=bdFileCard}" Value="SeGo">
+                    <Setter Property="Foreground" Value="#DC2626"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="TieuDeFilePdfStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#475569"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, ElementName=bdFileCard}" Value="DaChon">
+                    <Setter Property="Foreground" Value="#0F172A"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, ElementName=bdFileCard}" Value="DaCoFile">
+                    <Setter Property="Foreground" Value="#0B509E"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, ElementName=bdFileCard}" Value="SeGo">
+                    <Setter Property="Foreground" Value="#B91C1C"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="LabelStyle" TargetType="TextBlock" BasedOn="{StaticResource CommonFieldLabelStyle}"/>
+
+        <Style x:Key="CustomFlatTextBox.Multiline" TargetType="TextBox" BasedOn="{StaticResource CustomFlatTextBox}">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="VerticalContentAlignment" Value="Top"/>
+        </Style>
+
+        <Style x:Key="CustomFlatButton" TargetType="Button">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CustomFlatButtonPrimary" TargetType="Button" BasedOn="{StaticResource CustomFlatButton}">
+            <Setter Property="Background" Value="{StaticResource PrimaryBlue}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <!-- Nút Chọn PDF: nhãn "Đổi PDF..." khi đã có file -->
+        <Style x:Key="NutChonPdfStyle" TargetType="Button" BasedOn="{StaticResource CustomFlatButton}">
+            <Setter Property="Content" Value="Chọn PDF..."/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, ElementName=bdFileCard}" Value="DaChon">
+                    <Setter Property="Content" Value="Đổi PDF..."/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, ElementName=bdFileCard}" Value="DaCoFile">
+                    <Setter Property="Content" Value="Đổi PDF..."/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Nút Xem PDF: chỉ hiện khi DaChon hoặc DaCoFile -->
+        <Style x:Key="NutXemGoPdfStyle" TargetType="Button" BasedOn="{StaticResource CustomFlatButton}">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Setter Property="IsEnabled" Value="False"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, ElementName=bdFileCard}" Value="DaChon">
+                    <Setter Property="Visibility" Value="Visible"/>
+                    <Setter Property="IsEnabled" Value="True"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, ElementName=bdFileCard}" Value="DaCoFile">
+                    <Setter Property="Visibility" Value="Visible"/>
+                    <Setter Property="IsEnabled" Value="True"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Nút Gỡ PDF / Hoàn tác khi đánh dấu gỡ -->
+        <Style x:Key="NutGoPdfStyle" TargetType="Button" BasedOn="{StaticResource CustomFlatButton}">
+            <Setter Property="Content" Value="Gỡ PDF"/>
+            <Setter Property="Foreground" Value="#DC2626"/>
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Setter Property="IsEnabled" Value="False"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, ElementName=bdFileCard}" Value="DaChon">
+                    <Setter Property="Visibility" Value="Visible"/>
+                    <Setter Property="IsEnabled" Value="True"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, ElementName=bdFileCard}" Value="DaCoFile">
+                    <Setter Property="Visibility" Value="Visible"/>
+                    <Setter Property="IsEnabled" Value="True"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, ElementName=bdFileCard}" Value="SeGo">
+                    <Setter Property="Content" Value="Hoàn tác"/>
+                    <Setter Property="Foreground" Value="#0B509E"/>
+                    <Setter Property="Visibility" Value="Visible"/>
+                    <Setter Property="IsEnabled" Value="True"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- TIÊU ĐỀ + THÔNG TIN HỒ SƠ ĐANG NHẬP -->
+        <Border Grid.Row="0" Background="White" BorderBrush="{StaticResource BorderColor}"
+                BorderThickness="0,0,0,1" Padding="20,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Nhập thông tin chi tiết hồ sơ" FontSize="18" FontWeight="Bold"
+                               Foreground="{StaticResource TextColor}"/>
+                    <TextBlock x:Name="txtThongTinHoSo" Margin="0,4,0,0" FontSize="13"
+                               Foreground="{StaticResource MutedText}" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <TextBlock x:Name="txtKetQua" Grid.Column="1" VerticalAlignment="Center" Margin="15,0,0,0"
+                           FontWeight="SemiBold" Foreground="{StaticResource PrimaryBlue}"/>
+            </Grid>
+        </Border>
+
+        <ScrollViewer x:Name="svChinh" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20,15">
+            <StackPanel>
+
+                <!-- FORM NHẬP 1 VĂN BẢN -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock x:Name="txtTieuDeForm" Text="Thêm văn bản mới" Style="{StaticResource CardHeaderStyle}"/>
+
+                        <!-- Lưới 3 cột đều nhau, các hàng thẳng hàng với nhau -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- HÀNG 1 -->
+                            <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,14">
+                                <TextBlock Text="Số, ký hiệu văn bản" Style="{StaticResource LabelStyle}"/>
+                                <TextBox x:Name="txtSoKyHieu" MaxLength="100" Margin="0"
+                                         Style="{StaticResource CustomFlatTextBox}"/>
+                            </StackPanel>
+
+                            <Grid Grid.Row="0" Grid.Column="2" Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="90"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Ngày văn bản" Style="{StaticResource LabelStyle}"/>
+                                    <DatePicker x:Name="dpNgayVanBan" Margin="0"
+                                                Style="{StaticResource CustomFlatDatePicker}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Số trang" Style="{StaticResource LabelStyle}"
+                                               ToolTip="Tự động điền sau khi chọn file PDF (đếm trang bằng DemTrangPdfHelper)"/>
+                                    <TextBox x:Name="txtSoTrang" MaxLength="9" Margin="0"
+                                             HorizontalContentAlignment="Center"
+                                             Style="{StaticResource CustomFlatTextBox}"
+                                             PreviewTextInput="SoNguyen_PreviewTextInput"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Grid.Row="0" Grid.Column="4" Margin="0,0,0,14">
+                                <TextBlock Text="Loại bản" Style="{StaticResource LabelStyle}"/>
+                                <ComboBox x:Name="cboLoaiBan" Margin="0"
+                                          Style="{StaticResource CustomFlatComboBox}"/>
+                            </StackPanel>
+
+                            <!-- HÀNG 2 -->
+                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,14">
+                                <TextBlock Text="Cơ quan ban hành" Style="{StaticResource LabelStyle}"/>
+                                <TextBox x:Name="txtCoQuan" MaxLength="250" Margin="0"
+                                         Style="{StaticResource CustomFlatTextBox}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,14">
+                                <TextBlock Text="Tác giả" Style="{StaticResource LabelStyle}"/>
+                                <TextBox x:Name="txtTacGia" MaxLength="250" Margin="0"
+                                         Style="{StaticResource CustomFlatTextBox}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Grid.Column="4" Margin="0,0,0,14">
+                                <TextBlock Text="Tình trạng tài liệu" Style="{StaticResource LabelStyle}"/>
+                                <ComboBox x:Name="cboTinhTrang" Margin="0"
+                                          Style="{StaticResource CustomFlatComboBox}"/>
+                            </StackPanel>
+
+                            <!-- TÊN VĂN BẢN  -->
+                            <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="5" Margin="0,0,0,14">
+                                <TextBlock Text="Tên văn bản *  " Style="{StaticResource LabelStyle}"/>
+                                <TextBox x:Name="txtTenVanBan" MaxLength="500" Height="52" Margin="0"
+                                         Style="{StaticResource CustomFlatTextBox.Multiline}"/>
+                            </StackPanel>
+
+                            <!-- TRÍCH YẾU (2 cột) + GHI CHÚ -->
+                            <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,14">
+                                <TextBlock Text="Trích yếu nội dung *" Style="{StaticResource LabelStyle}"/>
+                                <TextBox x:Name="txtTrichYeu" Height="72" Margin="0"
+                                         Style="{StaticResource CustomFlatTextBox.Multiline}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="3" Grid.Column="4" Margin="0,0,0,14">
+                                <TextBlock Text="Ghi chú" Style="{StaticResource LabelStyle}"/>
+                                <TextBox x:Name="txtGhiChu" MaxLength="250" Height="72" Margin="0"
+                                         Style="{StaticResource CustomFlatTextBox.Multiline}"/>
+                            </StackPanel>
+
+                            <!--  FILE PDF (SCAN) ĐÍNH KÈM DẠNG THẺ - thiết kế lại: badge + hàng chip thống kê khổ giấy -->
+                            <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="5">
+                                <TextBlock Text="File PDF (scan) đính kèm" Style="{StaticResource LabelStyle}"/>
+                                <Border x:Name="bdFileCard"
+                                        Style="{StaticResource TheFileCardStyle}"
+                                        Tag="Trong"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="14,10,14,12"
+                                        AllowDrop="True"
+                                        DragOver="BdFileCard_DragOver"
+                                        Drop="BdFileCard_Drop">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <!-- Hàng 1: huy hiệu PDF + tên file + nút thao tác -->
+                                        <Grid Grid.Row="0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Huy hiệu PDF -->
+                                            <Border x:Name="bdFileBadge" Grid.Column="0" Width="46" Height="46"
+                                                    Style="{StaticResource BadgePdfBorderStyle}"
+                                                    CornerRadius="10" Margin="0,0,12,0"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock x:Name="tbFileBadge" Text="PDF" FontSize="13" FontWeight="Bold"
+                                                           Style="{StaticResource BadgePdfTextStyle}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+
+                                            <!-- Tên file + mô tả trạng thái -->
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                <TextBlock x:Name="txtFilePdf"
+                                                           Text="Chưa chọn file PDF"
+                                                           Style="{StaticResource TieuDeFilePdfStyle}"
+                                                           FontSize="13" FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock x:Name="txtFilePdfPhu"
+                                                           Text="Kéo thả file .pdf vào thẻ này hoặc bấm Chọn PDF... (tối đa 100 MB)"
+                                                           FontSize="11.5"
+                                                           Foreground="#64748B"
+                                                           Margin="0,3,0,0"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+
+                                            <!-- Các nút thao tác trên thẻ -->
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button x:Name="btnChonPdf"
+                                                        Style="{StaticResource NutChonPdfStyle}" Height="32" MinWidth="104"
+                                                        Margin="0,0,8,0" Click="BtnChonPdf_Click"/>
+                                                <Button x:Name="btnXemPdf" Content="Xem PDF"
+                                                        Style="{StaticResource NutXemGoPdfStyle}" Height="32" MinWidth="88"
+                                                        Margin="0,0,8,0" Click="BtnXemPdf_Click"/>
+                                                <Button x:Name="btnGoPdf"
+                                                        Style="{StaticResource NutGoPdfStyle}" Height="32" MinWidth="82"
+                                                        Click="BtnGoPdf_Click"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <!-- Hàng 2: chip thống kê số trang theo khổ giấy (tự hiện sau khi đếm) -->
+                                        <WrapPanel x:Name="spThongKeTrang" Grid.Row="1" Orientation="Horizontal"
+                                                   Margin="58,8,0,0" Visibility="Collapsed">
+                                            <Border Background="#0B509E" CornerRadius="10" Padding="10,3" Margin="0,2,6,2">
+                                                <TextBlock x:Name="txtChipTong" Text="Tổng 0 trang"
+                                                           Foreground="White" FontSize="11.5" FontWeight="Bold"/>
+                                            </Border>
+                                            <Border Background="#DBEAFE" CornerRadius="10" Padding="10,3" Margin="0,2,6,2">
+                                                <TextBlock x:Name="txtChipA4" Text="A4  0"
+                                                           Foreground="#1D4ED8" FontSize="11.5" FontWeight="SemiBold"/>
+                                            </Border>
+                                            <Border Background="#FEF3C7" CornerRadius="10" Padding="10,3" Margin="0,2,6,2">
+                                                <TextBlock x:Name="txtChipA3" Text="A3  0"
+                                                           Foreground="#B45309" FontSize="11.5" FontWeight="SemiBold"/>
+                                            </Border>
+                                            <Border Background="#DCFCE7" CornerRadius="10" Padding="10,3" Margin="0,2,6,2">
+                                                <TextBlock x:Name="txtChipA2" Text="A2  0"
+                                                           Foreground="#15803D" FontSize="11.5" FontWeight="SemiBold"/>
+                                            </Border>
+                                            <Border Background="#EDE9FE" CornerRadius="10" Padding="10,3" Margin="0,2,6,2">
+                                                <TextBlock x:Name="txtChipA1" Text="A1  0"
+                                                           Foreground="#7C3AED" FontSize="11.5" FontWeight="SemiBold"/>
+                                            </Border>
+                                            <Border Background="#FEE2E2" CornerRadius="10" Padding="10,3" Margin="0,2,0,2">
+                                                <TextBlock x:Name="txtChipA0" Text="A0  0"
+                                                           Foreground="#DC2626" FontSize="11.5" FontWeight="SemiBold"/>
+                                            </Border>
+                                        </WrapPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- NÚT THAO TÁC -->
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                            <Button x:Name="btnNhapMoi" Content="Nhập mới" Style="{StaticResource CustomFlatButton}"
+                                    Height="36" Width="110" Margin="0,0,10,0" Click="BtnNhapMoi_Click"/>
+                            <Button x:Name="btnLuu" Content="+ THÊM VĂN BẢN" Style="{StaticResource CustomFlatButtonPrimary}"
+                                    Height="36" Width="160" FontWeight="Bold" Click="BtnLuu_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- DANH SÁCH VĂN BẢN ĐÃ NHẬP -->
+                <Border x:Name="cardDanhSach" Style="{StaticResource CardStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Margin="0,0,0,12">
+                            <TextBlock Text="Danh sách văn bản trong hồ sơ" Style="{StaticResource CardHeaderStyle}"
+                                       Margin="0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="txtTong" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                       Foreground="{StaticResource PrimaryBlue}" FontWeight="Bold" FontSize="13"/>
+                        </Grid>
+
+                        <Border Grid.Row="1" BorderBrush="{StaticResource BorderColor}" BorderThickness="1"
+                                CornerRadius="4" Height="300">
+                            <Grid>
+                                <TextBlock x:Name="txtTrong" Text="Chưa có văn bản nào trong hồ sơ này." Margin="0,50,0,0"
+                                           HorizontalAlignment="Center" VerticalAlignment="Top" Panel.ZIndex="1"
+                                           Foreground="{StaticResource MutedText}" IsHitTestVisible="False"/>
+                                <DataGrid x:Name="dgChiTiet"
+                                          AutoGenerateColumns="False"
+                                          CanUserAddRows="False"
+                                          IsReadOnly="True"
+                                          SelectionMode="Single"
+                                          HeadersVisibility="Column"
+                                          Background="White"
+                                          RowBackground="White"
+                                          AlternatingRowBackground="#F8FAFC"
+                                          BorderThickness="0"
+                                          GridLinesVisibility="Horizontal"
+                                          HorizontalGridLinesBrush="{StaticResource BorderColor}"
+                                          EnableRowVirtualization="True"
+                                          EnableColumnVirtualization="True"
+                                          VirtualizingPanel.IsVirtualizing="True"
+                                          VirtualizingPanel.VirtualizationMode="Recycling"
+                                          ScrollViewer.CanContentScroll="True"
+                                          HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Auto"
+                                          SelectionChanged="DgChiTiet_SelectionChanged" >
+
+                                    <DataGrid.Resources>
+                                        <Style TargetType="DataGridColumnHeader">
+                                            <Setter Property="Background" Value="#F1F5F9"/>
+                                            <Setter Property="Foreground" Value="{StaticResource MutedText}"/>
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                            <Setter Property="Padding" Value="10,8"/>
+                                            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+                                            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                                        </Style>
+                                        <Style TargetType="DataGridCell">
+                                            <Setter Property="Padding" Value="10,8"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="DataGridCell">
+                                                        <Border Padding="{TemplateBinding Padding}" BorderBrush="Transparent"
+                                                                BorderThickness="0" Background="{TemplateBinding Background}">
+                                                            <ContentPresenter VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter Property="Background" Value="#E2E8F0"/>
+                                                    <Setter Property="Foreground" Value="Black"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </DataGrid.Resources>
+
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="STT" Width="65" Binding="{Binding Stt}">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
+
+                                        <DataGridTextColumn Header="Số, ký hiệu" Width="130" MinWidth="110"
+                                                            Binding="{Binding SoKyHieu}"/>
+
+                                        <DataGridTextColumn Header="Tên văn bản" Width="220" MinWidth="180"
+                                                            Binding="{Binding TenVanBan}">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="TextWrapping" Value="Wrap"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
+
+                                        <DataGridTextColumn Header="Ngày VB" Width="100"
+                                                            Binding="{Binding NgayVanBan, StringFormat=dd/MM/yyyy}">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
+
+                                        <DataGridTextColumn Header="Cơ quan ban hành" Width="170" MinWidth="130"
+                                                            Binding="{Binding CoQuanBanHanh}"/>
+                                        <DataGridTextColumn Header="Tác giả" Width="140" MinWidth="100"
+                                                            Binding="{Binding TacGia}"/>
+
+                                        <DataGridTextColumn Header="Tờ Số" Width="75" Binding="{Binding SoTrangVB}">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
+
+                                        <DataGridTextColumn Header="Trích yếu nội dung" Width="260" MinWidth="200"
+                                                            Binding="{Binding TrichYeu}"/>
+
+                                        <DataGridTextColumn Header="Loại bản" Width="95" Binding="{Binding LoaiBan}"/>
+                                        <DataGridTextColumn Header="Tình trạng" Width="115" Binding="{Binding TinhTrangTL}"/>
+
+                                        <DataGridTemplateColumn Header="File PDF" Width="230" MinWidth="200" IsReadOnly="True">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="{Binding TenFileHienThi}"
+                                                                   ToolTip="{Binding TenFileHienThi}"
+                                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                                   Margin="0,0,6,0">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="#94A3B8"/>
+                                                                    <Setter Property="FontStyle" Value="Italic"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding CoFile}" Value="True">
+                                                                            <Setter Property="Foreground" Value="#0B509E"/>
+                                                                            <Setter Property="FontStyle" Value="Normal"/>
+                                                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        <Button Grid.Column="1" Content="Xem" Padding="8,3" Margin="0,0,4,0"
+                                                                FontSize="11" Cursor="Hand" ToolTip="Mở file PDF"
+                                                                Click="XemFileDong_Click">
+                                                            <Button.Style>
+                                                                <Style TargetType="Button" BasedOn="{StaticResource CustomFlatButton}">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding CoFile}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Button.Style>
+                                                        </Button>
+                                                        <Button Grid.Column="2" Content="+ PDF" Padding="7,3"
+                                                                FontSize="11" Cursor="Hand" ToolTip="Đính kèm / thay file PDF scan"
+                                                                Style="{StaticResource CustomFlatButton}"
+                                                                Click="DinhKemFileDong_Click"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+
+                                        <DataGridTemplateColumn Width="40" IsReadOnly="True">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Width="24" Height="24" Padding="0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                          Content="X" Foreground="Red" Background="Transparent" BorderThickness="0"
+                                                          Cursor="Hand" ToolTip="Xóa văn bản này" FontSize="14" FontWeight="Bold"
+                                                          Click="XoaChiTiet_Click"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- THANH NÚT DƯỚI CÙNG -->
+        <Border Grid.Row="2" Background="White" BorderBrush="{StaticResource BorderColor}"
+                BorderThickness="0,1,0,0" Padding="20,12">
+            <Grid>
+                <TextBlock Text="Bấm vào một dòng trong danh sách để sửa văn bản đó."
+                           Foreground="{StaticResource MutedText}" FontSize="12" VerticalAlignment="Center"/>
+                <Button x:Name="btnDong" Content="Đóng" Style="{StaticResource CustomFlatButton}"
+                        HorizontalAlignment="Right" Height="40" Width="140" Click="BtnDong_Click"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,379 @@
+<UserControl x:Class="UI.TraCuuBanDo"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:UI"
+        mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="MutedText" Color="#6B7280" />
+        <SolidColorBrush x:Key="BorderColor" Color="#E2E8F0" />
+
+        <Style x:Key="LabelStyle" TargetType="TextBlock" BasedOn="{StaticResource CommonSearchLabelStyle}"/>
+
+        <Style x:Key="SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource CommonSearchSectionStyle}"/>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource CommonSearchFieldStyle}"/>
+
+        <!-- Mục trong list "Lọc nhanh" -->
+        <Style x:Key="QuickItem" TargetType="RadioButton">
+            <Setter Property="GroupName" Value="quick" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="bd" Background="Transparent" CornerRadius="8" Padding="10,8">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#F1F5F9" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#DCEBFF" />
+                                <Setter Property="Foreground" Value="#0B5ED7" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Border Background="White" Margin="12" CornerRadius="12" Padding="18">
+            <StackPanel>
+                <!--  Tiêu đề  -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12" VerticalAlignment="Center">
+                    <Border Width="44" Height="44" Background="#E9F2FF" CornerRadius="10" Margin="0,0,12,0">
+                        <Viewbox Margin="8">
+                            <Path Data="M15.5,14h-0.79l-0.28-0.27A6.471,6.471 0 0,0 16,9.5 6.5,6.5 0 1,0 9.5,16c1.61,0 3.09-0.59 4.23-1.57l0.27,0.28v0.79L20,20.49 21.49,19 15.5,14z M9.5,14A4.5,4.5 0 1,1 14,9.5 4.5,4.5 0 0,1 9.5,14z" Fill="#2680EB" />
+                        </Viewbox>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Tra cứu hồ sơ bản đồ" FontSize="16" FontWeight="SemiBold" Foreground="#0F172A" />
+                        <TextBlock Text="Tìm theo thông tin hồ sơ bản đồ, hoặc chọn một mục ở khung Lọc nhanh" FontSize="12" Foreground="#6B7280" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!--  Khu vực tìm kiếm: [Form tìm kiếm] [Lọc nhanh]  -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Form tìm kiếm -->
+                    <Border Grid.Column="0" Background="White" CornerRadius="10" Padding="16"
+                            BorderBrush="#E6EEF8" BorderThickness="1" Margin="0,0,12,0">
+                        <StackPanel KeyDown="SearchCard_KeyDown">
+
+                            <!-- Hàng 1: Tập / Tờ / Tỷ lệ -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" MinWidth="110" />
+                                    <ColumnDefinition Width="*" MinWidth="110" />
+                                    <ColumnDefinition Width="*" MinWidth="130" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBox x:Name="txtTapBanDo" Grid.Column="0" Style="{StaticResource CustomFlatTextBox}" BorderThickness="1" Tag="Tập bản đồ số" Height="42" Margin="0,0,10,0" />
+                                <TextBox x:Name="txtToBanDo" Grid.Column="1" Style="{StaticResource CustomFlatTextBox}" BorderThickness="1" Tag="Tờ bản đồ số" Height="42" Margin="0,0,10,0" />
+                                <ComboBox x:Name="cboTyLe" Grid.Column="2" Style="{StaticResource CustomFlatComboBox}" Tag="-- Tỷ lệ --" Height="42" />
+                            </Grid>
+
+                            <!-- Hàng 2: Kho / Kệ / Ngăn -->
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" MinWidth="100" />
+                                    <ColumnDefinition Width="*" MinWidth="100" />
+                                    <ColumnDefinition Width="*" MinWidth="100" />
+                                </Grid.ColumnDefinitions>
+
+                                <ComboBox x:Name="cboKho" Grid.Column="0" SelectionChanged="CboKho_SelectionChanged"
+                                          Style="{StaticResource CustomFlatComboBox}" BorderThickness="1" Tag="-- Kho --" Height="42" Margin="0,0,10,0" />
+                                <ComboBox x:Name="cboKe" Grid.Column="1" SelectionChanged="CboKe_SelectionChanged"
+                                          Style="{StaticResource CustomFlatComboBox}" BorderThickness="1" Tag="-- Kệ --" Height="42" Margin="0,0,10,0" />
+                                <ComboBox x:Name="cboNgan" Grid.Column="2"
+                                          Style="{StaticResource CustomFlatComboBox}" BorderThickness="1" Tag="-- Ngăn --" Height="42" />
+                            </Grid>
+
+                            <!-- Nút thao tác -->
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <Button x:Name="btnAdvanced" Grid.Column="0" Content="⚙ Tìm nâng cao ▼" Click="BtnAdvanced_Click"
+                                        Style="{StaticResource CustomFlatButtonMenu}" Height="34" Padding="8,2" VerticalAlignment="Center" />
+
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button Content="⟳ Xóa bộ lọc" Click="BtnClearFilter_Click"
+                                            Style="{StaticResource CustomFlatButtonMenu}" Foreground="#6B7280" Margin="0,0,8,0" />
+                                    <Button x:Name="btnSearch" Content="Tìm kiếm" Click="BtnSearch_Click"
+                                            Style="{StaticResource CustomFlatButtonPrimary}" Background="#0B75FF" Foreground="White" Height="36" Width="110" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Tìm nâng cao (mặc định ẩn) -->
+                            <Grid x:Name="pnlAdvanced" Visibility="Collapsed" Margin="0,14,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Hàng 1: Đơn vị hành chính (cũ / hiện tại) -->
+                                <Border Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Background="#F8FAFC" BorderBrush="#E6EEF8"
+                                        BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="ĐƠN VỊ HÀNH CHÍNH" Style="{StaticResource SectionTitle}" />
+
+                                        <TextBlock Text="Đơn vị hành chính cũ" Style="{StaticResource LabelStyle}" Foreground="{StaticResource MutedText}"/>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="1*"/>
+                                                <ColumnDefinition Width="10"/>
+                                                <ColumnDefinition Width="1*"/>
+                                                <ColumnDefinition Width="10"/>
+                                                <ColumnDefinition Width="1*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox x:Name="cboTinhCu" Grid.Column="0" Height="36" VerticalContentAlignment="Center" Style="{StaticResource CustomFlatComboBox}" Tag="-- Tỉnh/Thành --"
+                                                      SelectionChanged="CboTinhCu_SelectionChanged"/>
+                                            <ComboBox x:Name="cboHuyenCu" Grid.Column="2" Height="36" VerticalContentAlignment="Center" Style="{StaticResource CustomFlatComboBox}" Tag="-- Quận/Huyện --"
+                                                      SelectionChanged="CboHuyenCu_SelectionChanged"/>
+                                            <ComboBox x:Name="cboDVHCCu" Grid.Column="4" Height="36" VerticalContentAlignment="Center" Style="{StaticResource CustomFlatComboBox}" Tag="-- Xã/Phường --"
+                                                      SelectionChanged="CboDVHCCu_SelectionChanged"/>
+                                        </Grid>
+
+                                        <Rectangle Height="1" Fill="{StaticResource BorderColor}" Margin="0,5,0,15"/>
+
+                                        <TextBlock Text="Đơn vị hành chính hiện tại" Style="{StaticResource LabelStyle}"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="1*"/>
+                                                <ColumnDefinition Width="10"/>
+                                                <ColumnDefinition Width="1.5*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox x:Name="cboTinh" Grid.Column="0" Height="36" VerticalContentAlignment="Center" Style="{StaticResource CustomFlatComboBox}" Tag="-- Tỉnh/Thành --" Margin="0"/>
+                                            <ComboBox x:Name="cboDVHC" Grid.Column="2" Height="36" VerticalContentAlignment="Center" Style="{StaticResource CustomFlatComboBox}" Tag="-- Xã/Phường --" Margin="0"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Hàng 2 trái: Phân loại -->
+                                <Border Grid.Row="1" Grid.Column="0" Background="#F8FAFC" BorderBrush="#E6EEF8" BorderThickness="1"
+                                        CornerRadius="8" Padding="12" Margin="0,0,10,0">
+                                    <StackPanel>
+                                        <TextBlock Text="PHÂN LOẠI" Style="{StaticResource SectionTitle}" />
+
+                                        <TextBlock Text="Nhóm bản đồ" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                                        <ComboBox x:Name="cboNhomBanDo" Style="{StaticResource CustomFlatComboBox}" Height="34" Tag="-- Tất cả các nhóm --" />
+
+                                        <TextBlock Text="Loại hồ sơ" Style="{StaticResource FieldLabel}" />
+                                        <ComboBox x:Name="cboLoaiHoSo" Style="{StaticResource CustomFlatComboBox}" Height="34" Tag="-- Chọn loại hồ sơ --" />
+
+                                        <TextBlock Text="Nội dung hồ sơ" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="txtNoiDung" Style="{StaticResource CustomFlatTextBox.Multiline}" Height="56"
+                                                 AcceptsReturn="True" TextWrapping="Wrap" Tag="Từ khóa trong nội dung hồ sơ..." />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Hàng 2 phải: Thời gian -->
+                                <Border Grid.Row="1" Grid.Column="1" Background="#F8FAFC" BorderBrush="#E6EEF8" BorderThickness="1"
+                                        CornerRadius="8" Padding="12">
+                                    <StackPanel>
+                                        <TextBlock Text="THỜI GIAN" Style="{StaticResource SectionTitle}" />
+
+                                        <TextBlock Text="Ngày đo vẽ" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <DatePicker x:Name="dpNgayDoVe" Style="{StaticResource CustomFlatDatePicker}" Width="150" />
+                                            <Button Content="Xóa" Click="BtnXoaNgayDoVe_Click" Style="{StaticResource CustomFlatButtonMenu}"
+                                                    Foreground="#2563EB" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                        </StackPanel>
+
+                                        <TextBlock Text="Ngày phê duyệt" Style="{StaticResource FieldLabel}" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <DatePicker x:Name="dpNgayPheDuyet" Style="{StaticResource CustomFlatDatePicker}" Width="150" />
+                                            <Button Content="Xóa" Click="BtnXoaNgayPheDuyet_Click" Style="{StaticResource CustomFlatButtonMenu}"
+                                                    Foreground="#2563EB" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Lọc nhanh -->
+                    <Border Grid.Column="1" Width="270" Background="White" CornerRadius="10" Padding="12"
+                            BorderBrush="#E6EEF8" BorderThickness="1">
+                        <StackPanel x:Name="pnlQuick">
+                            <TextBlock Text="LỌC NHANH" Style="{StaticResource SectionTitle}" Margin="0,0,0,2" />
+                            <TextBlock Text="" FontSize="11" Foreground="#6B7280" TextWrapping="Wrap" Margin="0,0,0,8" />
+
+                            <RadioButton Tag="NoToBanDo" Click="BtnQuick_Click" Style="{StaticResource QuickItem}"
+                                         ToolTip="Hồ sơ chưa có tờ bản đồ chi tiết nào">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Chưa có tờ bản đồ" VerticalAlignment="Center" />
+                                    <Border x:Name="bdNoToBanDo" Grid.Column="1" Background="#DC2626" CornerRadius="10" MinWidth="26"
+                                            Padding="7,1" Visibility="Collapsed" VerticalAlignment="Center">
+                                        <TextBlock x:Name="tbCntNoToBanDo" Foreground="White" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </RadioButton>
+
+                            <RadioButton Tag="NoStorage" Click="BtnQuick_Click" Style="{StaticResource QuickItem}"
+                                         ToolTip="Hồ sơ chưa được xếp vào kho / kệ / ngăn">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Chưa có vị trí lưu trữ" VerticalAlignment="Center" />
+                                    <Border x:Name="bdNoStorage" Grid.Column="1" Background="#DC2626" CornerRadius="10" MinWidth="26"
+                                            Padding="7,1" Visibility="Collapsed" VerticalAlignment="Center">
+                                        <TextBlock x:Name="tbCntNoStorage" Foreground="White" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </RadioButton>
+
+                            <RadioButton Tag="NoDvhcMoi" Click="BtnQuick_Click" Style="{StaticResource QuickItem}"
+                                         ToolTip="Hồ sơ chưa gắn đơn vị hành chính mới">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Chưa có xã/phường mới" VerticalAlignment="Center" />
+                                    <Border x:Name="bdNoDvhcMoi" Grid.Column="1" Background="#DC2626" CornerRadius="10" MinWidth="26"
+                                            Padding="7,1" Visibility="Collapsed" VerticalAlignment="Center">
+                                        <TextBlock x:Name="tbCntNoDvhcMoi" Foreground="White" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </RadioButton>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- ===== Dòng trạng thái + Xuất Excel + tìm nhanh ===== -->
+                <Grid Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock x:Name="tbStatus" Grid.Column="0" FontSize="13" Foreground="#475569"
+                               VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+
+                    <Button x:Name="btnExport" Grid.Column="1" Content="⬇ Xuất Excel" Click="BtnExport_Click"
+                            Style="{StaticResource CustomFlatButtonPrimary}" Background="#16A34A" Foreground="White"
+                            Height="36" Width="160" Margin="0,0,10,0"
+                            ToolTip="Có tích chọn: xuất các hồ sơ đã tích. Không tích: xuất toàn bộ kết quả đang tìm." />
+
+                    <TextBox x:Name="txtTimKiemNhanh" Grid.Column="2" Style="{StaticResource CustomFlatTextBox}" BorderThickness="1"
+                             Tag="Tìm nhanh tập BĐ / nội dung" Width="240" KeyDown="TxtTimKiemNhanh_KeyDown" />
+                </Grid>
+
+                <!-- ===== Bảng danh sách hồ sơ ===== -->
+                <DataGrid x:Name="dgPerson"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          SelectionMode="Single"
+                          SelectionUnit="FullRow"
+                          Style="{StaticResource CustomFlatGridView}"
+                          Margin="0,8,0,0"
+                          HorizontalAlignment="Stretch"
+                          FrozenColumnCount="3"
+                          ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          ScrollViewer.CanContentScroll="False"
+                          EnableRowVirtualization="True"
+                          EnableColumnVirtualization="True"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
+                          PreviewMouseWheel="DgPerson_PreviewMouseWheel"
+                          PreviewMouseLeftButtonDown="DgPerson_PreviewMouseLeftButtonDown"
+                          MouseDoubleClick="DgPerson_MouseDoubleClick"
+                          PreviewMouseLeftButtonUp="DgPerson_PreviewMouseLeftButtonUp">
+
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="66" CanUserSort="False" CanUserResize="False">
+                            <DataGridTemplateColumn.HeaderTemplate>
+                                <DataTemplate>
+                                    <CheckBox Style="{StaticResource CustomFlatCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Loaded="ChkAll_Loaded" Click="ChkAll_Click"
+                                              ToolTip="Chọn / bỏ chọn tất cả dòng đang hiện (giữ Shift + chuột trái để chọn nhanh)" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.HeaderTemplate>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox Style="{StaticResource CustomFlatCheckBox}" IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center" Click="ChkRow_Click" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="STT" Width="60" Binding="{Binding Stt}" />
+                        <DataGridTextColumn Header="Mã Hồ Sơ" Width="190" Binding="{Binding MaHoSo}" />
+                        <DataGridTextColumn  Header="Tập BĐ số" Width="100" Binding="{Binding TapBDSo}" />
+
+                        <DataGridTextColumn Header="Nội dung"  Width="250" Binding="{Binding NoiDung}" />
+                        <DataGridTextColumn Header="Loại Hồ Sơ" Width="150" Binding="{Binding LoaiHoSo}" />
+                        <DataGridTextColumn Header="Nhóm Hồ Sơ" Width="150" Binding="{Binding NhomHoSo}" />
+                        <DataGridTextColumn Header="Đơn Vị Hành Chính Cũ" Width="200" Binding="{Binding DonViCu}" />
+                        <DataGridTextColumn Header="Đơn Vị Hành Chính Mới" Width="200" Binding="{Binding DonViMoi}" />
+                        <DataGridTextColumn Header="Tổng số tờ BĐ" Width="120" Binding="{Binding TongSoToBD}" />
+                        <DataGridTextColumn Header="Tỷ lệ 500" Width="120" Binding="{Binding TyLe500}" />
+                        <DataGridTextColumn Header="Tỷ lệ 1000" Width=" 120" Binding="{Binding TyLe1000}" />
+                        <DataGridTextColumn Header="Tỷ lệ 2000" Width="120" Binding="{Binding TyLe2000}" />
+                        <DataGridTextColumn Header="Tỷ lệ 5000" Width="120" Binding="{Binding TyLe5000}"/>
+                        <DataGridTextColumn Header="Tỷ lệ 10000" Width="120" Binding="{Binding TyLe10000}" />
+                        <DataGridTextColumn Header="Ngày đo vẽ" Width="120" Binding="{Binding NgayDoVe}" />
+                        <DataGridTextColumn Header="Ngày phê duyệt" Width="120" Binding="{Binding NgayPheDuyet}" />
+                        <DataGridTextColumn Header="Thuộc đĩa số" Width="120" Binding="{Binding DiaSo}" />
+                        <DataGridTextColumn Header="Kho" Width="100" Binding="{Binding Kho}" />
+                        <DataGridTextColumn Header="Ngăn" Width="100" Binding="{Binding Ngan}" />
+                        <DataGridTextColumn Header="Kệ" Width="100" Binding="{Binding Ke}" />
+                        <DataGridTextColumn Header="Ghi Chú" Width="150" Binding="{Binding GhiChu}" />
+                        <DataGridTextColumn Header="Xem" Width="60" Binding="{Binding Xem}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!--  Phân trang  -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,10">
+                    <TextBlock Text="Số dòng:" VerticalAlignment="Center" Margin="0,0,5,0" FontWeight="SemiBold" />
+                    <ComboBox x:Name="cboPageSize" Width="60" Height="40" Margin="0,0,20,0"
+                              Style="{StaticResource CustomFlatComboBox}"
+                              SelectedIndex="2" SelectionChanged="CboPageSize_SelectionChanged">
+                        <ComboBoxItem Content="10" />
+                        <ComboBoxItem Content="20" />
+                        <ComboBoxItem Content="30" />
+                        <ComboBoxItem Content="50" />
+                    </ComboBox>
+                    <StackPanel x:Name="PageButtonsPanel" Orientation="Horizontal" Margin="0,0,20,0" />
+                    <TextBlock Text="Nhập trang:" VerticalAlignment="Center" Margin="0,0,5,0" FontWeight="SemiBold" />
+                    <TextBox x:Name="txtPageNumber" Width="40" Height="25" TextAlignment="Center"
+                             VerticalContentAlignment="Center" KeyDown="TxtPageNumber_KeyDown" />
+                    <TextBlock x:Name="tbTotalPages" Text="/ 1" VerticalAlignment="Center" Margin="5,0,0,0" />
+                </StackPanel>
+
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,221 @@
+<Window x:Class="UI.HienThiThongTin"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:UI"
+        mc:Ignorable="d"
+        Title="HienThiTT" Height="783" Width="900">
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
+            <Border Background="White" CornerRadius="10" Padding="16" BorderBrush="#E6EEF8" BorderThickness="1">
+                <StackPanel>
+
+                    <!-- PAGE HEADER -->
+                    <Grid Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Số hồ sơ: 2025010558" FontSize="24" FontWeight="Bold" Margin="0,5,0,5" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                            <Button Content="In" Style="{StaticResource CustomFlatButtonMenu}" Margin="5,0,0,0" Padding="15,5" FontWeight="Bold"/>
+                            <Button Content="QR Code" Style="{StaticResource CustomFlatButtonMenu}" Margin="5,0,0,0" Padding="15,5" FontWeight="Bold" />
+                            <Button Content="Xuất bìa hồ sơ" Style="{StaticResource CustomFlatButtonMenu}" Margin="5,0,0,0" Padding="15,5" FontWeight="Bold" />
+                            <Button Content="Cập nhật" Style="{StaticResource CustomFlatButtonMenu}" Margin="5,0,0,0" Padding="15,5" FontWeight="Bold" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- SECTION 1: THÔNG TIN ĐẶC TẢ -->
+                    <GroupBox Header="Thông tin hồ sơ" Margin="0,0,0,20" Padding="15">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- DÒNG 0: Số/Ký hiệu & Tên hồ sơ -->
+                            <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,15,15">
+                                <TextBlock Text="SỐ VÀ KÝ HIỆU HỒ SƠ" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBlock Text="158/2025/QD - UBND" TextTrimming="CharacterEllipsis" FontWeight="Medium"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="2" Margin="0,0,15,15">
+                                <TextBlock Text="TÊN HỒ SƠ" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBlock Text="UBND thị trấn Long Thành, UBND xã An Phước" TextTrimming="CharacterEllipsis" FontWeight="Medium"/>
+                            </StackPanel>
+
+                            <!-- DÒNG 1: Loại HS & Nhóm HS -->
+                            <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,15,15">
+                                <TextBlock Text="LOẠI HỒ SƠ" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBlock Text="Hồ sơ Sở Nông nghiệp và Môi trường (cũ)" TextTrimming="CharacterEllipsis" FontWeight="Medium"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" Margin="0,0,15,15">
+                                <TextBlock Text="NHÓM HỒ SƠ" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBlock Text="I.4. Hồ sơ thu hồi đất" TextTrimming="CharacterEllipsis" FontWeight="Medium"/>
+                            </StackPanel>
+
+                            <!-- DÒNG 2: Ngày tháng & Trạng thái -->
+                            <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,15,15">
+                                <TextBlock Text="NGÀY BẮT ĐẦU" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBlock Text="16/06/2025" FontWeight="Medium"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,15,15">
+                                <TextBlock Text="NGÀY KẾT THÚC" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBlock Text="25/06/2025" FontWeight="Medium"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,15,15">
+                                <TextBlock Text="THỜI HẠN BẢO QUẢN" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBlock Text="Vĩnh viễn" FontWeight="Medium"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="3" Margin="0,0,15,15">
+                                <TextBlock Text="TÌNH TRẠNG VẬT LÝ" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBlock Text="Tốt" FontWeight="Medium"/>
+                            </StackPanel>
+
+                            <!-- DÒNG 3: Đơn vị hành chính -->
+                            <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,15,15">
+                                <TextBlock Text="ĐƠN VỊ HÀNH CHÍNH MỚI" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                                <WrapPanel>
+                                    <TextBlock Text="TP.Đồng Nai" Background="#E0F2FE" Foreground="#0369A1" Margin="0,0,8,8" Padding="8,4" />
+                                    <TextBlock Text="Phường Trảng Bom" Background="#E0F2FE" Foreground="#0369A1" Margin="0,0,8,8" Padding="8,4" />
+                                </WrapPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2" Margin="0,0,15,15">
+                                <TextBlock Text="ĐƠN VỊ HÀNH CHÍNH CŨ" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                                <WrapPanel>
+                                    <TextBlock Text="Tỉnh Đồng Nai" Background="#E0F2FE" Foreground="#0369A1" Margin="0,0,8,8" Padding="8,4" />
+                                    <TextBlock Text="Huyện Trảng Bom" Background="#E0F2FE" Foreground="#0369A1" Margin="0,0,8,8" Padding="8,4" />
+                                    <TextBlock Text="Xã Sông Trầu" Background="#FEF3C7" Foreground="#B45309" Margin="0,0,8,8" Padding="8,4" />
+                                </WrapPanel>
+                            </StackPanel>
+
+                            <!-- DÒNG 4: Nội dung hồ sơ (Chỉ phần này cho phép xuống dòng để diễn giải) -->
+                            <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="4" Margin="0,0,0,15">
+                                <TextBlock Text="NỘI DUNG HỒ SƠ" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <Border BorderBrush="#F0F0F0" BorderThickness="1" CornerRadius="5" Padding="10" Background="#FAFAFA">
+                                    <TextBlock Text="Hồ sơ về việc thực hiện việc cập nhật chỉnh lý biến động hồ sơ địa chính dự án đầu tư xây dựng khu công nghiệp công nghệ cao Long Thành tại thị trấn Long Thành, xã An Phước do thu hồi đất của UBND thị trấn Long Thành, UBND xã An Phước." TextWrapping="Wrap" LineHeight="22"/>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- DÒNG 5: Ghi chú -->
+                            <StackPanel Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="4" Margin="0,0,0,5">
+                                <TextBlock Text="GHI CHÚ" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <Border BorderBrush="#F0F0F0" BorderThickness="1" CornerRadius="5" Padding="10" Background="#FAFAFA">
+                                    <TextBlock Text="" TextWrapping="Wrap" LineHeight="20"/>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </GroupBox>
+
+                    <!-- SECTION 2: VỊ TRÍ LƯU TRỮ -->
+                    <GroupBox Margin="0,0,0,20" Padding="15">
+                        <GroupBox.Header>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Vị trí lưu trữ kho vật lý " FontWeight="Bold" />
+                                <TextBlock Text=" (Trạng thái: Nằm trong kho) " Foreground="#92400E" Background="#FEF3C7" Padding="5,0"/>
+                            </StackPanel>
+                        </GroupBox.Header>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                <TextBlock Text="KHO" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBlock Text="Kho số 4" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                                <TextBlock Text="KỆ" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBlock Text="Kệ số 5" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Margin="0,0,10,0">
+                                <TextBlock Text="NGĂN" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBlock Text="Ngăn 1" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="3" Margin="0,0,10,0">
+                                <TextBlock Text="HỘP" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBlock Text="Hộp 158" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="4" Margin="0,0,10,0">
+                                <TextBlock Text="TỔNG SỐ TỜ" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBlock Text="36 tờ" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="5">
+                                <TextBlock Text="TỔNG SỐ TRANG" Foreground="DimGray" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBlock Text="72 trang" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Grid>
+                    </GroupBox>
+
+                    <!-- SECTION 3: MỤC LỤC & TÀI LIỆU SỐ -->
+                    <GroupBox Header="Mục lục văn bản &amp; Tài liệu số (28 tài liệu)" Padding="10">
+                        <DockPanel>
+                            <DataGrid Style="{StaticResource CustomFlatGridView}" AutoGenerateColumns="False" HeadersVisibility="Column" CanUserAddRows="False" GridLinesVisibility="All" IsReadOnly="True">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="STT" Binding="{Binding STT}" Width="50" />
+                                    <DataGridTextColumn Header="Số ký hiệu VB" Binding="{Binding SoKyHieu}" Width="150" />
+                                    <DataGridTextColumn Header="Ngày tháng" Binding="{Binding Ngay}" Width="100" />
+                                    <DataGridTextColumn Header="Tác giả VB" Binding="{Binding TacGia}" Width="150" />
+
+                                    <DataGridTextColumn Header="Trích yếu nội dung" Binding="{Binding TrichYeu}" Width="*">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <!-- Giữ 1 hàng cho bảng đẹp, không wrap -->
+                                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                                <Setter Property="Padding" Value="5"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+
+                                    <DataGridTextColumn Header="Tờ số" Binding="{Binding ToSo}" Width="70" />
+                                    <DataGridTextColumn Header="Ghi chú" Binding="{Binding GhiChu}" Width="150" />
+
+                                    <DataGridTemplateColumn Header="File Scan (PDF)" Width="150">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="Ban_chinh_1104.pdf" Foreground="Blue" TextDecorations="Underline" Cursor="Hand" Margin="5" TextTrimming="CharacterEllipsis"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTemplateColumn Header="Thao tác" Width="120">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                    <Button Content="Xem" Margin="2" Padding="5,2" />
+                                                    <Button Content="Sửa" Margin="2" Padding="5,2" />
+                                                    <Button Content="Xóa" Margin="2" Padding="5,2" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </GroupBox>
+
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+    </Grid>
+</Window>

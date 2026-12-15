@@ -1,0 +1,152 @@
+<Window x:Class="UI.PhieuMuon"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:UI"
+        mc:Ignorable="d"
+        Title="PhieuMuon" Height="auto" Width="800">
+    <Window.Resources>
+        <!-- Colors -->
+        <SolidColorBrush x:Key="TextColor" Color="#333333"/>
+        <SolidColorBrush x:Key="TitleColor" Color="#1F1F1F"/>
+        <SolidColorBrush x:Key="BorderColor" Color="#D9D9D9"/>
+        <SolidColorBrush x:Key="PrimaryColor" Color="#1677FF"/>
+        <SolidColorBrush x:Key="PrimaryBgColor" Color="#E6F4FF"/>
+
+          <!--Style chữ tiêu đề-->
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{StaticResource TitleColor}"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+
+       
+    </Window.Resources>
+    <Grid>
+        <Border Background="White" 
+            MaxWidth="880" 
+            Margin="16,24" 
+            CornerRadius="8"
+            VerticalAlignment="Top">
+
+            <Border.Effect>
+                <DropShadowEffect Color="Black" Opacity="0.05" BlurRadius="8" ShadowDepth="2"/>
+            </Border.Effect>
+
+            <StackPanel>
+
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                    <Border Width="28" Height="28" Background="{StaticResource PrimaryBgColor}" CornerRadius="4" Margin="0,0,10,0">
+                        <Path Data="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z" 
+                          Fill="{StaticResource PrimaryColor}" Stretch="Uniform" Width="14" Height="14"/>
+                    </Border>
+                    <TextBlock Text="Thông tin người mượn" FontWeight="Bold" FontSize="15" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="16"/>
+                        <!-- Gap -->
+                        <ColumnDefinition Width="1.5*"/>
+                        <ColumnDefinition Width="16"/>
+                        <!-- Gap -->
+                        <ColumnDefinition Width="3*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Style="{StaticResource FieldLabel}">Người mượn <Run Foreground="Red">*</Run></TextBlock>
+                        <TextBox Tag="Họ và tên người mượn" Style="{StaticResource CustomFlatTextBox}" BorderThickness="1.5"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Số điện thoại" Style="{StaticResource FieldLabel}"/>
+                        <TextBox  Tag="Nhập số điện thoại" Style="{StaticResource CustomFlatTextBox}" BorderThickness="1.5" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="Địa chỉ" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Tag="Nhập địa chỉ" Style="{StaticResource CustomFlatTextBox}" BorderThickness="1.5"/>
+                    </StackPanel>
+                </Grid>
+
+
+                <Border Height="1" Background="#E8E8E8" Margin="0,20"/>
+
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                    <Border Width="28" Height="28" Background="{StaticResource PrimaryBgColor}" CornerRadius="4" Margin="0,0,10,0">
+                        <Path Data="M4 9h16 M4 15h16 M10 3l-2 18 M16 3l-2 18" 
+                          Stroke="{StaticResource PrimaryColor}" StrokeThickness="2" Stretch="Uniform" Width="14" Height="14"/>
+                    </Border>
+                    <TextBlock Text="Thông tin phiếu &amp; Yêu cầu" FontWeight="Bold" FontSize="15" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="1*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="1.5*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="16"/>
+                        <!-- Row Gap -->
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="16"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Dòng 1: Số phiếu - Ngày mượn - Phương thức -->
+                    <StackPanel Grid.Row="0" Grid.Column="0">
+                        <TextBlock Text="Số phiếu yêu cầu" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Tag="Nhập số phiếu"  Style="{StaticResource CustomFlatTextBox}" BorderThickness="1.5"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="0" Grid.Column="2">
+                        <TextBlock Style="{StaticResource FieldLabel}">Ngày mượn <Run Foreground="Red">*</Run></TextBlock>
+                        <DatePicker Style="{StaticResource CustomFlatDatePicker}" BorderThickness="1.5"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="0" Grid.Column="4">
+                        <TextBlock Text="Phương thức nhận kết quả" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox SelectedIndex="0" Style="{StaticResource CustomFlatComboBox}" BorderThickness="1.5">
+                            <ComboBoxItem Content="Nhân trực tiếp tại kho lưu trữ"/>
+                            <ComboBoxItem Content="Qua bưu điện"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <!-- Dòng 2: Nội dung yêu cầu-->
+                    <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="5">
+                        <TextBlock Text="Nội dung yêu cầu (Hồ sơ / tài liệu cần tra cứu)" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Style="{StaticResource CustomFlatTextBox}" BorderThickness="1.5"/>
+                    </StackPanel>
+
+                    <!-- Dòng 3: Mục đích sử dụng -->
+                    <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3">
+                        <TextBlock Text="Mục đích sử dụng" Style="{StaticResource FieldLabel}"/>
+                        
+                        <TextBox TextWrapping="Wrap" AcceptsReturn="True" Style="{StaticResource CustomFlatTextBox.Multiline}" BorderThickness="1.5"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="4" Grid.Column="4">
+                        <TextBlock Text="Ghi chú " Style="{StaticResource FieldLabel}"/>
+                        <TextBox TextWrapping="Wrap" AcceptsReturn="True" Style="{StaticResource CustomFlatTextBox.Multiline}" BorderThickness="1.5"/>
+                    </StackPanel>
+                </Grid>
+
+               
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                    <Button Content="Hủy bỏ" Width="100" Height="32" Margin="0,0,12,0" Style="{StaticResource CustomFlatButton}"/>
+                    <Button Content="Lưu phiếu" Width="100" Height="32" Style="{StaticResource CustomFlatButtonPrimary}"/>
+                </StackPanel>
+
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
