@@ -27,18 +27,77 @@ namespace UI
         public int? IdFile { get; set; }
         public string FileLocation { get; set; } = string.Empty;
         public string TenFileGoc { get; set; } = string.Empty;
+        public List<FileDinhKem> DanhSachFile { get; } = new List<FileDinhKem>();
 
-        public bool CoFile => IdFile.HasValue && !string.IsNullOrWhiteSpace(FileLocation);
+        public bool CoFile => DanhSachFile.Count > 0 || (IdFile.HasValue && !string.IsNullOrWhiteSpace(FileLocation));
 
-        public string TenFileHienThi => CoFile
-            ? (string.IsNullOrWhiteSpace(TenFileGoc)
-                ? System.IO.Path.GetFileName(FileLocation)
-                : TenFileGoc)
-            : "Chưa có file";
+        public string TenFileHienThi
+        {
+            get
+            {
+                if (DanhSachFile.Count > 1)
+                    return DanhSachFile[0].TenHienThi + " (+" + (DanhSachFile.Count - 1) + ")";
+                if (DanhSachFile.Count == 1)
+                    return DanhSachFile[0].TenHienThi;
+                if (IdFile.HasValue && !string.IsNullOrWhiteSpace(FileLocation))
+                    return string.IsNullOrWhiteSpace(TenFileGoc)
+                        ? System.IO.Path.GetFileName(FileLocation)
+                        : TenFileGoc;
+                return "Chưa có file";
+            }
+        }
+
+        public string ChuThichDanhSachFile => DanhSachFile.Count > 1
+            ? string.Join("\n", DanhSachFile.Select(f => f.TenHienThi))
+            : TenFileHienThi;
+
+        public void GanDanhSachFile(IEnumerable<FileDinhKem>? files)
+        {
+            DanhSachFile.Clear();
+            if (files != null)
+            {
+                foreach (var f in files)
+                {
+                    if (f != null && f.IdFile > 0 && !string.IsNullOrWhiteSpace(f.Location))
+                        DanhSachFile.Add(f);
+                }
+            }
+            DongBoThongTinFileChinh();
+        }
+
+        public void ThemNhieuFileVaoDanhSach(IEnumerable<FileDinhKem>? files)
+        {
+            if (files == null) return;
+            foreach (var f in files)
+            {
+                if (f != null && f.IdFile > 0 && !string.IsNullOrWhiteSpace(f.Location)
+                    && !DanhSachFile.Any(t => t.IdFile == f.IdFile))
+                {
+                    DanhSachFile.Add(f);
+                }
+            }
+            DongBoThongTinFileChinh();
+        }
+
+        public void XoaFileKhoiDanhSach(IEnumerable<int>? ids)
+        {
+            if (ids == null) return;
+            var tapXoa = new HashSet<int>(ids);
+            DanhSachFile.RemoveAll(f => tapXoa.Contains(f.IdFile));
+            DongBoThongTinFileChinh();
+        }
 
         public void CapNhatFileDinhKem(FileDinhKem? file)
         {
-            if (file == null)
+            DanhSachFile.Clear();
+            if (file != null && file.IdFile > 0 && !string.IsNullOrWhiteSpace(file.Location))
+                DanhSachFile.Add(file);
+            DongBoThongTinFileChinh();
+        }
+
+        private void DongBoThongTinFileChinh()
+        {
+            if (DanhSachFile.Count == 0)
             {
                 IdFile = null;
                 FileLocation = string.Empty;
@@ -46,9 +105,10 @@ namespace UI
                 return;
             }
 
-            IdFile = file.IdFile;
-            FileLocation = file.Location ?? string.Empty;
-            TenFileGoc = file.TenGoc ?? string.Empty;
+            FileDinhKem dau = DanhSachFile[0];
+            IdFile = dau.IdFile;
+            FileLocation = dau.Location ?? string.Empty;
+            TenFileGoc = dau.TenGoc ?? string.Empty;
         }
     }
 
@@ -133,7 +193,7 @@ namespace UI
 
         public async Task<HoSoTomTat> ThongTinHoSoAsync(int idHoSo, CancellationToken ct = default)
         {
-            var ds = await DocDanhSachAsync("sp_tHoSoBanDoChiTiet_ThongTinHoSo", cmd => cmd.Parameters.Add("@id", SqlDbType.BigInt).Value = idHoSo, rd => new HoSoTomTat 
+            var ds = await DocDanhSachAsync("sp_tHoSoBanDoChiTiet_ThongTinHoSo", cmd => cmd.Parameters.Add("@id", SqlDbType.BigInt).Value = idHoSo, rd => new HoSoTomTat
             {
                 IdHoSo = Convert.ToInt32(rd.GetValue(0)),
                 MaHoSo = Chu(rd, 1),
@@ -157,7 +217,8 @@ namespace UI
             using (var conn = await MoKetNoiAsync(ct).ConfigureAwait(false))
             using (var cmd = new SqlCommand("sp_HoSoChiTiet_LayDanhSachPhanTrang", conn)
             {
-                CommandType = CommandType.StoredProcedure,   CommandTimeout = 30
+                CommandType = CommandType.StoredProcedure,
+                CommandTimeout = 30
             })
             {
                 cmd.Parameters.Add("@idHS", SqlDbType.BigInt).Value = idHoSo;
@@ -206,8 +267,9 @@ namespace UI
         public async Task<List<HoSoChiTietItem>> DanhSachAsync(int idHoSo, CancellationToken ct = default)
         {
             const string sql = "sp_tHoSoBanDoChiTiet_DanhSachHS";
+            var fileService = new HoSoFileService();
 
-            var ds = await DocDanhSachAsync(sql,
+            var tDs = DocDanhSachAsync(sql,
                 cmd => cmd.Parameters.Add("@idHS", SqlDbType.BigInt).Value = idHoSo,
                 rd => new HoSoChiTietItem
                 {
@@ -226,10 +288,32 @@ namespace UI
                     IdFile = rd.FieldCount > 11 ? SoNguyen(rd, 11) : null,
                     FileLocation = rd.FieldCount > 12 ? (Chu(rd, 12) ?? string.Empty) : string.Empty,
                     TenFileGoc = rd.FieldCount > 13 ? (Chu(rd, 13) ?? string.Empty) : string.Empty
-                }, ct: ct).ConfigureAwait(false);
+                }, ct: ct);
+
+            var tFiles = fileService.LayDanhSachFileTheoHoSoAsync(idHoSo, ct);
+            await Task.WhenAll(tDs, tFiles).ConfigureAwait(false);
+
+            List<HoSoChiTietItem> ds = tDs.Result;
+            Dictionary<int, List<FileDinhKem>> mapFile = tFiles.Result;
 
             int stt = 0;
-            foreach (var x in ds) x.Stt = ++stt;
+            foreach (var x in ds)
+            {
+                x.Stt = ++stt;
+                if (mapFile.TryGetValue(x.Id, out var dsFile) && dsFile.Count > 0)
+                {
+                    x.GanDanhSachFile(dsFile);
+                }
+                else if (x.IdFile.HasValue && !string.IsNullOrWhiteSpace(x.FileLocation))
+                {
+                    x.CapNhatFileDinhKem(new FileDinhKem
+                    {
+                        IdFile = x.IdFile.Value,
+                        Location = x.FileLocation,
+                        TenGoc = x.TenFileGoc
+                    });
+                }
+            }
             return ds;
         }
 
@@ -320,6 +404,155 @@ namespace UI
             }
         }
 
+        public async Task<(int IdChiTiet, List<FileDinhKem> Files)> ThemKemNhieuFileAsync(
+            HoSoChiTietItem x,
+            IReadOnlyList<(string DuongDan, AutoSign.KetQuaDemTrangMotFile? KhoGiay)>? dsPdf,
+            int? idUser,
+            CancellationToken ct = default)
+        {
+            const string sql = "sp_tHoSoBanDoChiTiet_ThemMuclucHS";
+            int? idUserThuc = LayIdUserThaoTac(idUser);
+            bool coPdf = dsPdf != null && dsPdf.Count > 0;
+            int userFile = coPdf ? LayIdUserBatBuoc(idUserThuc) : 0;
+
+            var dsTam = new List<(HoSoFileService.FilePdfTamLuu Tam, AutoSign.KetQuaDemTrangMotFile? KhoGiay)>();
+            try
+            {
+                if (coPdf)
+                {
+                    foreach (var item in dsPdf!)
+                    {
+                        if (string.IsNullOrWhiteSpace(item.DuongDan)) continue;
+                        var tam = await HoSoFileService.SaoChepPdfTamAsync(x.IdHoSo, item.DuongDan, ct).ConfigureAwait(false);
+                        dsTam.Add((tam, item.KhoGiay));
+                    }
+                }
+
+                return await ChayGiaoDichAsync(async (conn, tran) =>
+                {
+                    int idChiTiet;
+                    using (var cmd = new SqlCommand(sql, conn, tran)
+                    {
+                        CommandType = CommandType.StoredProcedure,
+                        CommandTimeout = 30
+                    })
+                    {
+                        cmd.Parameters.Add("@idHS", SqlDbType.BigInt).Value = x.IdHoSo;
+                        cmd.Parameters.Add("@user", SqlDbType.Int).Value = Db(idUserThuc);
+                        GanThamSo(cmd, x);
+                        object? kq = await cmd.ExecuteScalarAsync(ct).ConfigureAwait(false);
+                        if (kq == null || kq == DBNull.Value)
+                            throw new InvalidOperationException("Không nhận được mã văn bản vừa thêm từ CSDL.");
+                        idChiTiet = Convert.ToInt32(kq);
+                    }
+
+                    var dsDaLuu = new List<FileDinhKem>(dsTam.Count);
+                    foreach (var item in dsTam)
+                    {
+                        FileDinhKem daLuu = await HoSoFileService.GhiBanGhiFileTrongGiaoDichAsync(
+                            conn, tran, idChiTiet, x.IdHoSo, item.Tam, userFile, item.KhoGiay, ct, giuFileCu: true).ConfigureAwait(false);
+                        dsDaLuu.Add(daLuu);
+                    }
+
+                    await GhiNhatKyTrongGiaoDichAsync(
+                        conn, tran,
+                        "Văn bản hồ sơ",
+                        "Thêm mới",
+                        "TBLHoSoChiTiet",
+                        idChiTiet.ToString(),
+                        $"Thêm văn bản '{x.TenVanBan}' vào HS #{x.IdHoSo}",
+                        idUserThuc).ConfigureAwait(false);
+
+                    return (idChiTiet, dsDaLuu);
+                }, ct).ConfigureAwait(false);
+            }
+            catch
+            {
+                foreach (var item in dsTam)
+                    HoSoFileService.XoaFileTamAnToan(item.Tam.DuongDanDich);
+                throw;
+            }
+        }
+
+        public async Task<List<FileDinhKem>> CapNhatKemNhieuFileAsync(
+            HoSoChiTietItem x,
+            IReadOnlyList<(string DuongDan, AutoSign.KetQuaDemTrangMotFile? KhoGiay)>? dsPdfMoi,
+            IReadOnlyList<int>? dsIdFileCanGo,
+            int? idUser,
+            CancellationToken ct = default)
+        {
+            const string sql = "sp_tHoSoBanDoChiTiet_SqlCapNhatAsync";
+            int? idUserThuc = LayIdUserThaoTac(idUser);
+            bool coPdfMoi = dsPdfMoi != null && dsPdfMoi.Count > 0;
+            bool coGoPdf = dsIdFileCanGo != null && dsIdFileCanGo.Count > 0;
+            int userFile = (coPdfMoi || coGoPdf) ? LayIdUserBatBuoc(idUserThuc) : 0;
+
+            var dsTam = new List<(HoSoFileService.FilePdfTamLuu Tam, AutoSign.KetQuaDemTrangMotFile? KhoGiay)>();
+            try
+            {
+                if (coPdfMoi)
+                {
+                    foreach (var item in dsPdfMoi!)
+                    {
+                        if (string.IsNullOrWhiteSpace(item.DuongDan)) continue;
+                        var tam = await HoSoFileService.SaoChepPdfTamAsync(x.IdHoSo, item.DuongDan, ct, x.Id).ConfigureAwait(false);
+                        dsTam.Add((tam, item.KhoGiay));
+                    }
+                }
+
+                return await ChayGiaoDichAsync(async (conn, tran) =>
+                {
+                    using (var cmd = new SqlCommand(sql, conn, tran)
+                    {
+                        CommandType = CommandType.StoredProcedure,
+                        CommandTimeout = 30
+                    })
+                    {
+                        cmd.Parameters.Add("@id", SqlDbType.Int).Value = x.Id;
+                        cmd.Parameters.Add("@idHS", SqlDbType.BigInt).Value = x.IdHoSo;
+                        GanThamSo(cmd, x);
+                        int n = await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+                        if (n == 0)
+                            throw new InvalidOperationException("Không tìm thấy văn bản cần cập nhật (có thể đã bị xoá).");
+                    }
+
+                    if (coGoPdf)
+                    {
+                        foreach (int idFile in dsIdFileCanGo!)
+                        {
+                            if (idFile <= 0) continue;
+                            await HoSoFileService.XoaTrongGiaoDichAsync(conn, tran, idFile, userFile, ct).ConfigureAwait(false);
+                        }
+                    }
+
+                    var dsDaLuu = new List<FileDinhKem>(dsTam.Count);
+                    foreach (var item in dsTam)
+                    {
+                        FileDinhKem daLuu = await HoSoFileService.GhiBanGhiFileTrongGiaoDichAsync(
+                            conn, tran, x.Id, x.IdHoSo, item.Tam, userFile, item.KhoGiay, ct, giuFileCu: true).ConfigureAwait(false);
+                        dsDaLuu.Add(daLuu);
+                    }
+
+                    await GhiNhatKyTrongGiaoDichAsync(
+                        conn, tran,
+                        "Văn bản hồ sơ",
+                        "Cập nhật",
+                        "TBLHoSoChiTiet",
+                        x.Id.ToString(),
+                        $"Cập nhật văn bản '{x.TenVanBan}' thuộc HS #{x.IdHoSo}",
+                        idUserThuc).ConfigureAwait(false);
+
+                    return dsDaLuu;
+                }, ct).ConfigureAwait(false);
+            }
+            catch
+            {
+                foreach (var item in dsTam)
+                    HoSoFileService.XoaFileTamAnToan(item.Tam.DuongDanDich);
+                throw;
+            }
+        }
+
         public Task CapNhatAsync(HoSoChiTietItem x)
         {
             return CapNhatKemFileAsync(x, null, null, null, null);
@@ -341,7 +574,7 @@ namespace UI
 
             HoSoFileService.FilePdfTamLuu? fileTam = null;
             if (coPdfMoi)
-                fileTam = await HoSoFileService.SaoChepPdfTamAsync(x.IdHoSo, duongDanPdfMoi!, ct).ConfigureAwait(false);
+                fileTam = await HoSoFileService.SaoChepPdfTamAsync(x.IdHoSo, duongDanPdfMoi!, ct, x.Id).ConfigureAwait(false);
 
             try
             {
@@ -430,8 +663,13 @@ namespace UI
                 }
 
                 await GhiNhatKyTrongGiaoDichAsync(
-                    conn, tran,"Văn bản hồ sơ", "Xóa", "TBLHoSoChiTiet",
-                    idChiTiet.ToString(), $"Xoá văn bản #{idChiTiet} thuộc HS #{idHoSo}",  idUserThuc).ConfigureAwait(false);
+                    conn, tran,
+                    "Văn bản hồ sơ",
+                    "Xóa",
+                    "TBLHoSoChiTiet",
+                    idChiTiet.ToString(),
+                    $"Xoá văn bản #{idChiTiet} thuộc HS #{idHoSo}",
+                    idUserThuc).ConfigureAwait(false);
 
                 return true;
             });

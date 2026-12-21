@@ -70,8 +70,7 @@ namespace UI
             {
                 await MuonTraDAL.TraNhieuHoSoAsync(dsId, nguoiTra, dienThoai, ngayTra, ghiChuTra);
 
-                System.Windows.MessageBox.Show("Đã lưu phiếu trả thành công!", "Thông báo",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
+                ThongBao.ThongTin("Đã lưu phiếu trả thành công!", "Thông báo", Window.GetWindow(this));
                 LamMoiForm();
                 DongPhieu?.Invoke(true);
             }
@@ -85,9 +84,7 @@ namespace UI
             }
             catch (Exception ex)
             {
-                AppLogger.LogError("Không lưu được phiếu trả", ex);
-                System.Windows.MessageBox.Show("Không lưu được phiếu trả.\n" + ex.Message, "Lỗi",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                ThongBao.BaoLoi("Không lưu được phiếu trả.", ex, Window.GetWindow(this));
             }
             finally
             {
@@ -103,7 +100,7 @@ namespace UI
 
         private void CanhBao(string noiDung)
         {
-            System.Windows.MessageBox.Show(noiDung, "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ThongBao.CanhBao(noiDung, "Thông báo", Window.GetWindow(this));
         }
 
         private bool KiemTraDuLieu()

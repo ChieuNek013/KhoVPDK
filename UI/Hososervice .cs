@@ -163,13 +163,27 @@ namespace UI
         }
     }
 
-    public class ThuaDatItem
+    public class ThuaDatItem : System.ComponentModel.INotifyPropertyChanged
     {
+        private int _stt;
+        public int Stt
+        {
+            get => _stt;
+            set
+            {
+                if (_stt == value) return;
+                _stt = value;
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Stt)));
+            }
+        }
+
         public int SoTo { get; set; }
         public int SoThua { get; set; }
         public decimal? DienTich { get; set; }
         public string LoaiDat { get; set; } = string.Empty;
         public string LoaiDatHienThi { get; set; } = string.Empty;
+
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
     }
 
     public class HoSoInput
@@ -240,9 +254,30 @@ namespace UI
             return DocDanhMucAsync("sp_LoaiHS_LayTheoLinhVuc", new SqlParameter("@id", SqlDbType.Int) { Value = idNhom.Value });
         }
 
-        public Task<List<DanhMucItem>> KhoAsync()
+        public async Task<List<DanhMucItem>> KhoAsync()
         {
-            return DocDanhMucAsync("sp_Kho_LayDanhSach");
+            var ds = new List<DanhMucItem>();
+            using (var conn = await MoKetNoiAsync().ConfigureAwait(false))
+            using (var cmd = new SqlCommand("sp_Kho_LayDanhSach", conn)
+            {
+                CommandType = CommandType.StoredProcedure,
+                CommandTimeout = 30
+            })
+            {
+                await PhamViDonVi.GanThamSoDonViAnToanAsync(cmd, "sp_Kho_LayDanhSach").ConfigureAwait(false);
+                using (var rd = await cmd.ExecuteReaderAsync().ConfigureAwait(false))
+                {
+                    while (await rd.ReadAsync().ConfigureAwait(false))
+                    {
+                        ds.Add(new DanhMucItem
+                        {
+                            Id = Convert.ToInt32(rd.GetValue(0)),
+                            Ten = Chu(rd, 1) ?? string.Empty
+                        });
+                    }
+                }
+            }
+            return ds;
         }
 
         public Task<List<DanhMucItem>> KeAsync(int idKho)
@@ -376,7 +411,7 @@ namespace UI
 
                 if (x.ThuaDat != null && x.ThuaDat.Count > 0)
                 {
-                    using (var cmd = new SqlCommand("sp_ThuaDat_ThemLienKet", conn, tran)  
+                    using (var cmd = new SqlCommand("sp_ThuaDat_ThemLienKet", conn, tran)
                     {
                         CommandType = CommandType.StoredProcedure,
                         CommandTimeout = 15
@@ -407,7 +442,7 @@ namespace UI
                     }
                 }
 
-                await GhiNhatKyTrongGiaoDichAsync( conn, tran, "Hồ sơ đất đai", "Thêm mới",
+                await GhiNhatKyTrongGiaoDichAsync(conn, tran, "Hồ sơ đất đai", "Thêm mới",
                     "TBLHoSo", ma, $"Tạo hồ sơ số {soHoSo}: {x.TenHoSo}", LayIdUserThaoTac(x.IdUser));
 
                 return ma;
@@ -416,36 +451,52 @@ namespace UI
 
         public async Task<HoSoSua> LayAsync(long idHoSo)
         {
-            var ds = await DocDanhSachAsync("sp_HoSo_LayTheoId", cmd => cmd.Parameters.Add("@id", SqlDbType.BigInt).Value = idHoSo, rd => new HoSoSua
+            HoSoSua hs = null;
+            using (var conn = await MoKetNoiAsync().ConfigureAwait(false))
+            using (var cmd = new SqlCommand("sp_HoSo_LayTheoId", conn)
             {
-                IdHoSo = Convert.ToInt64(rd.GetValue(0)),
-                MaHoSo = Chu(rd, 1),
-                SoHoSo = Chu(rd, 2),
-                TenHoSo = Chu(rd, 3),
-                SoQDGiay = Chu(rd, 4),
-                IdLoaiHS = SoNguyen(rd, 5) ?? 0,
-                IdDVHCCu = Chu(rd, 6),
-                IdDVHC = Chu(rd, 7),
-                IdThoiHan = SoNguyen(rd, 8) ?? 0,
-                IdPhamViCC = SoNguyen(rd, 9) ?? 0,
-                IdHop = SoNguyen(rd, 10),
-                IdNgan = SoNguyen(rd, 11),
-                IdKe = SoNguyen(rd, 12),
-                IdKho = SoNguyen(rd, 13),
-                NgayBatDau = Ngay(rd, 14),
-                NgayKetThuc = Ngay(rd, 15),
-                GhiChu = Chu(rd, 16),
-                SoLuongVB = SoNguyen(rd, 17),
-                SoLuongTo = SoNguyen(rd, 18),
-                SoLuongTrang = SoNguyen(rd, 19),
-                SoLuongVBTuTinh = SoNguyen(rd, 20),
-                SoLuongTrangTuTinh = SoNguyen(rd, 21)
-            });
+                CommandType = CommandType.StoredProcedure,
+                CommandTimeout = 30
+            })
+            {
+                cmd.Parameters.Add("@id", SqlDbType.BigInt).Value = idHoSo;
+                await PhamViDonVi.GanThamSoDonViAnToanAsync(cmd, "sp_HoSo_LayTheoId").ConfigureAwait(false);
+                using (var rd = await cmd.ExecuteReaderAsync().ConfigureAwait(false))
+                {
+                    if (await rd.ReadAsync().ConfigureAwait(false))
+                    {
+                        hs = new HoSoSua
+                        {
+                            IdHoSo = Convert.ToInt64(rd.GetValue(0)),
+                            MaHoSo = Chu(rd, 1),
+                            SoHoSo = Chu(rd, 2),
+                            TenHoSo = Chu(rd, 3),
+                            SoQDGiay = Chu(rd, 4),
+                            IdLoaiHS = SoNguyen(rd, 5) ?? 0,
+                            IdDVHCCu = Chu(rd, 6),
+                            IdDVHC = Chu(rd, 7),
+                            IdThoiHan = SoNguyen(rd, 8) ?? 0,
+                            IdPhamViCC = SoNguyen(rd, 9) ?? 0,
+                            IdHop = SoNguyen(rd, 10),
+                            IdNgan = SoNguyen(rd, 11),
+                            IdKe = SoNguyen(rd, 12),
+                            IdKho = SoNguyen(rd, 13),
+                            NgayBatDau = Ngay(rd, 14),
+                            NgayKetThuc = Ngay(rd, 15),
+                            GhiChu = Chu(rd, 16),
+                            SoLuongVB = SoNguyen(rd, 17),
+                            SoLuongTo = SoNguyen(rd, 18),
+                            SoLuongTrang = SoNguyen(rd, 19),
+                            SoLuongVBTuTinh = SoNguyen(rd, 20),
+                            SoLuongTrangTuTinh = SoNguyen(rd, 21)
+                        };
+                    }
+                }
+            }
 
-            HoSoSua hs = ds.FirstOrDefault();
             if (hs == null) return null;
 
-            var thua = await DocDanhSachAsync("sp_HoSo_LayThuaDat", cmd => cmd.Parameters.Add("@Id", SqlDbType.BigInt).Value = idHoSo, DocThuaDat);  
+            var thua = await DocDanhSachAsync("sp_HoSo_LayThuaDat", cmd => cmd.Parameters.Add("@Id", SqlDbType.BigInt).Value = idHoSo, DocThuaDat);
             hs.ThuaDat.AddRange(thua);
             return hs;
         }

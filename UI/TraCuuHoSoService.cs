@@ -124,6 +124,7 @@ namespace UI
         private static readonly TimeSpan CacheLocNhanhTtl = TimeSpan.FromSeconds(60);
         private static readonly object _cacheLock = new object();
         private static ThongKeLocNhanhHoSo? _cacheLocNhanh;
+        private static string _cacheLocNhanhKhoa = string.Empty;
         private static DateTime _cacheLocNhanhUtc = DateTime.MinValue;
 
         public static void XoaCacheLocNhanh()
@@ -131,17 +132,21 @@ namespace UI
             lock (_cacheLock)
             {
                 _cacheLocNhanh = null;
+                _cacheLocNhanhKhoa = string.Empty;
                 _cacheLocNhanhUtc = DateTime.MinValue;
             }
         }
 
         public async Task<ThongKeLocNhanhHoSo?> LaySoLuongLocNhanhAsync(bool boQuaCache = false, CancellationToken ct = default)
         {
+            string khoaDonVi = PhamViDonVi.TaoKhoaCache();
             if (!boQuaCache)
             {
                 lock (_cacheLock)
                 {
-                    if (_cacheLocNhanh != null && (DateTime.UtcNow - _cacheLocNhanhUtc) < CacheLocNhanhTtl)
+                    if (_cacheLocNhanh != null
+                        && string.Equals(_cacheLocNhanhKhoa, khoaDonVi, StringComparison.OrdinalIgnoreCase)
+                        && (DateTime.UtcNow - _cacheLocNhanhUtc) < CacheLocNhanhTtl)
                         return _cacheLocNhanh;
                 }
             }
@@ -154,25 +159,29 @@ namespace UI
                     CommandType = CommandType.StoredProcedure,
                     CommandTimeout = 120
                 })
-                using (var reader = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false))
                 {
-                    if (!await reader.ReadAsync(ct).ConfigureAwait(false))
-                        return null;
-
-                    var kq = new ThongKeLocNhanhHoSo
+                    await PhamViDonVi.GanThamSoDonViAnToanAsync(cmd, TenSp.DemLocNhanh, ct: ct).ConfigureAwait(false);
+                    using (var reader = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false))
                     {
-                        NoThuaDat = reader.GetInt32(0),
-                        NoStorage = reader.GetInt32(1),
-                        NoDvhcMoi = reader.GetInt32(2),
-                        NoVanBan = reader.GetInt32(3)
-                    };
+                        if (!await reader.ReadAsync(ct).ConfigureAwait(false))
+                            return null;
 
-                    lock (_cacheLock)
-                    {
-                        _cacheLocNhanh = kq;
-                        _cacheLocNhanhUtc = DateTime.UtcNow;
+                        var kq = new ThongKeLocNhanhHoSo
+                        {
+                            NoThuaDat = reader.GetInt32(0),
+                            NoStorage = reader.GetInt32(1),
+                            NoDvhcMoi = reader.GetInt32(2),
+                            NoVanBan = reader.GetInt32(3)
+                        };
+
+                        lock (_cacheLock)
+                        {
+                            _cacheLocNhanh = kq;
+                            _cacheLocNhanhKhoa = khoaDonVi;
+                            _cacheLocNhanhUtc = DateTime.UtcNow;
+                        }
+                        return kq;
                     }
-                    return kq;
                 }
             }
             catch (Exception ex) when (LaLoiHuy(ex, ct))
@@ -183,13 +192,25 @@ namespace UI
 
         public async Task<int> DemTongAsync(TraCuuHoSoBoLoc filter, CancellationToken ct = default)
         {
-            object? result = await LayGiaTriAsync(
-                TenSp.DemTimKiem,
-                cmd => GanThamSoLoc(cmd, filter),
-                timeout: 120,
-                ct: ct).ConfigureAwait(false);
-
-            return (result == null || result == DBNull.Value) ? 0 : Convert.ToInt32(result);
+            try
+            {
+                using (var conn = await MoKetNoiAsync(ct).ConfigureAwait(false))
+                using (var cmd = new SqlCommand(TenSp.DemTimKiem, conn)
+                {
+                    CommandType = CommandType.StoredProcedure,
+                    CommandTimeout = 120
+                })
+                {
+                    GanThamSoLoc(cmd, filter);
+                    await PhamViDonVi.GanThamSoDonViAnToanAsync(cmd, TenSp.DemTimKiem, ct: ct).ConfigureAwait(false);
+                    object? result = await cmd.ExecuteScalarAsync(ct).ConfigureAwait(false);
+                    return (result == null || result == DBNull.Value) ? 0 : Convert.ToInt32(result);
+                }
+            }
+            catch (Exception ex) when (LaLoiHuy(ex, ct))
+            {
+                throw new OperationCanceledException("Truy vấn đã bị hủy.", ex, ct);
+            }
         }
 
         public async Task<List<HoSoTraCuuItem>> LayKetQuaAsync(
@@ -210,6 +231,7 @@ namespace UI
                 })
                 {
                     GanThamSoLoc(cmd, filter);
+                    await PhamViDonVi.GanThamSoDonViAnToanAsync(cmd, TenSp.TimKiem, ct: ct).ConfigureAwait(false);
                     cmd.Parameters.Add("@PageNumber", SqlDbType.Int).Value = pageNumber;
                     cmd.Parameters.Add("@PageSize", SqlDbType.Int).Value = pageSize;
                     cmd.Parameters.Add("@UseKeyset", SqlDbType.Bit).Value = false;
@@ -260,6 +282,7 @@ namespace UI
                     })
                     {
                         GanThamSoLoc(cmd, filter);
+                        await PhamViDonVi.GanThamSoDonViAnToanAsync(cmd, TenSp.TimKiem, ct: ct).ConfigureAwait(false);
                         cmd.Parameters.Add("@PageNumber", SqlDbType.Int).Value = 1;
                         cmd.Parameters.Add("@PageSize", SqlDbType.Int).Value = kichThuocLo;
                         cmd.Parameters.Add("@UseKeyset", SqlDbType.Bit).Value = true;
@@ -301,7 +324,7 @@ namespace UI
             cmd.Parameters.Add("@NgayBanHanh", SqlDbType.Date).Value = filter.NgayBanHanh.HasValue ? (object)filter.NgayBanHanh.Value.Date : DBNull.Value;
             cmd.Parameters.Add("@TuNgay", SqlDbType.Date).Value = filter.TuNam.HasValue ? (object)new DateTime(filter.TuNam.Value.Year, 1, 1) : DBNull.Value;
             cmd.Parameters.Add("@DenNgay", SqlDbType.Date).Value = filter.DenNam.HasValue && filter.DenNam.Value.Year < 9999
-                    ? (object)new DateTime(filter.DenNam.Value.Year + 1, 1, 1)  : DBNull.Value;
+                    ? (object)new DateTime(filter.DenNam.Value.Year + 1, 1, 1) : DBNull.Value;
 
             cmd.Parameters.Add("@To", SqlDbType.VarChar, 10).Value = ChuHoacDbNull(filter.To);
             cmd.Parameters.Add("@Thua", SqlDbType.VarChar, 10).Value = ChuHoacDbNull(filter.Thua);
@@ -348,7 +371,7 @@ namespace UI
                 LoaiHoSo = reader.Str("LoaiHoSo"),
                 NhomHoSo = reader.Str("NhomHoSo"),
                 DonViCu = NhapLieu.ChuanHoaMotDong(reader.Str("DonViCu")),
-                DonViMoi = NhapLieu.ChuanHoaMotDong(reader.Str("DonViMoi")),  
+                DonViMoi = NhapLieu.ChuanHoaMotDong(reader.Str("DonViMoi")),
                 SoKyHieu = reader.Str("SoKyHieu"),
                 TacGia = reader.Str("TacGia"),
                 TrichYeu = reader.Str("TrichYeu"),

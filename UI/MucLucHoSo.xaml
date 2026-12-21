@@ -31,7 +31,7 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Background="White"> 
+    <Grid Background="White">
         <StackPanel>
 
             <Grid>
@@ -61,7 +61,7 @@
                         <StackPanel Orientation="Horizontal">
                             <Border Style="{StaticResource MucLucStatTile}">
                                 <StackPanel>
-                                    <TextBlock x:Name="tbTotalDocuments" Text="28" Style="{StaticResource MucLucStatValue}"/>
+                                    <TextBlock x:Name="tbTotalDocuments" Text="0" Style="{StaticResource MucLucStatValue}"/>
                                     <TextBlock Text="Tổng số tài liệu" Style="{StaticResource MucLucStatCaption}"/>
                                 </StackPanel>
                             </Border>
@@ -94,9 +94,10 @@
                                         MaxHeight="620"
                                         HorizontalAlignment="Stretch"
                                         EnableRowVirtualization="True"
-                                        EnableColumnVirtualization="True"
+                                        EnableColumnVirtualization="False"
                                         VirtualizingPanel.IsVirtualizing="True"
                                         VirtualizingPanel.VirtualizationMode="Recycling"
+                                        VirtualizingPanel.ScrollUnit="Pixel"
                                         ScrollViewer.VerticalScrollBarVisibility="Auto"
                                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                         ScrollViewer.CanContentScroll="True">

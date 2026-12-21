@@ -91,10 +91,8 @@ namespace UI
                 var tLinhVuc = _service.LayLinhVucAsync();
                 await Task.WhenAll(tDonVi, tLinhVuc);
 
-                _dsDonVi = new List<DonViItem> { new DonViItem { Id = string.Empty, Ten = "-- Tất cả đơn vị --" } };
-                _dsDonVi.AddRange(await tDonVi);
-                cboDonVi.ItemsSource = _dsDonVi;
-                cboDonVi.SelectedIndex = 0;
+                _dsDonVi = PhamViDonVi.LocDanhSachDonVi(await tDonVi, themMucTatCa: true);
+                PhamViDonVi.ApDungComboBoxDonVi(cboDonVi, await tDonVi, themMucTatCa: true);
 
                 _dsLinhVuc = new List<DanhMucItem> { new DanhMucItem { Id = 0, Ten = "-- Tất cả lĩnh vực --" } };
                 _dsLinhVuc.AddRange(await tLinhVuc);
@@ -117,8 +115,8 @@ namespace UI
 
         private (string? idDonVi, int? idLinhVuc, string? trangThai) LayBoLoc()
         {
-            string? idDonVi = (cboDonVi.SelectedItem as DonViItem)?.Id;
-            if (string.IsNullOrWhiteSpace(idDonVi)) idDonVi = null;
+            string? idDonViChon = (cboDonVi.SelectedItem as DonViItem)?.Id;
+            string? idDonVi = PhamViDonVi.LayIdDonViLoc(idDonViChon);
 
             int? idLinhVuc = (cboLinhVuc.SelectedItem as DanhMucItem)?.Id;
             if (idLinhVuc == 0) idLinhVuc = null;
@@ -228,7 +226,7 @@ namespace UI
             catch (Exception ex)
             {
                 if (!ct.IsCancellationRequested)
-                    ThongBao.BaoLoi("Không tải được danh sách kho", ex, Window.GetWindow(this));  
+                    ThongBao.BaoLoi("Không tải được danh sách kho", ex, Window.GetWindow(this));
             }
             finally
             {
@@ -765,7 +763,7 @@ namespace UI
             }
             else if (node.Loai == LoaiNodeCay.Ngan)
             {
-                var dsHop = await _service.LayDanhSachHopAsync(node.Id, _cayIdLinhVuc, ct); 
+                var dsHop = await _service.LayDanhSachHopAsync(node.Id, _cayIdLinhVuc, ct);
                 foreach (var hop in dsHop)
                 {
                     kq.Add(new CayNodeItem
@@ -895,7 +893,7 @@ namespace UI
         {
             if (_nganChon == null) return;
             int idx = _dsNgan.FindIndex(x => x.IdNgan == _nganChon.IdNgan);
-            if (idx >= 0 && idx < _dsNgan.Count - 1) await NapHopAsync(_dsNgan[idx + 1]);  
+            if (idx >= 0 && idx < _dsNgan.Count - 1) await NapHopAsync(_dsNgan[idx + 1]);
         }
 
         private async void BtnChuyenHopHienTai_Click(object sender, RoutedEventArgs e)
@@ -958,15 +956,12 @@ namespace UI
             var ds = dsHopCanChuyen.ToList();
             if (ds.Count == 0) return;
 
-            var dlg = new ChuyenHopWindow(_service, ds)
-            {
-                Owner = Window.GetWindow(this)
-            };
+            var dlg = new ChuyenHopWindow(_service, ds);
 
-            if (dlg.ShowDialog() != true) return;
+            if (CuaSoHelper.MoHopThoai(dlg, this) != true) return;
 
             XoaCache();
-            ThongBao.ThongTin(ds.Count == 1 ? "Đã chuyển hộp sang vị trí mới thành công." : $"Đã chuyển {ds.Count} hộp sang vị trí mới thành công.", "Thông báo", Window.GetWindow(this));  
+            ThongBao.ThongTin(ds.Count == 1 ? "Đã chuyển hộp sang vị trí mới thành công." : $"Đã chuyển {ds.Count} hộp sang vị trí mới thành công.", "Thông báo", Window.GetWindow(this));
 
             if (taiLaiBang)
             {
@@ -998,7 +993,7 @@ namespace UI
                 return;
             }
 
-            if (!HoiNhapNhanh("Thêm kho mới", "Tên kho:", "Ghi chú (tùy chọn):", out string ten, out string ghiChu))  
+            if (!HoiNhapNhanh("Thêm kho mới", "Tên kho:", "Ghi chú (tùy chọn):", out string ten, out string ghiChu))
                 return;
 
             BatDauTai();
@@ -1083,13 +1078,13 @@ namespace UI
         {
             if (_khoChon == null)
             {
-                ThongBao.CanhBao("Vui lòng chọn một kho trước khi thêm kệ.", "Thông báo", Window.GetWindow(this)); 
+                ThongBao.CanhBao("Vui lòng chọn một kho trước khi thêm kệ.", "Thông báo", Window.GetWindow(this));
                 return;
             }
 
-            if (!HoiNhapNhanh($"Thêm kệ vào {_khoChon.TenKho}", "Tên kệ:", "Ghi chú (tùy chọn):", out string ten, out string ghiChu))  
+            if (!HoiNhapNhanh($"Thêm kệ vào {_khoChon.TenKho}", "Tên kệ:", "Ghi chú (tùy chọn):", out string ten, out string ghiChu))
 
-            BatDauTai();
+                BatDauTai();
             try
             {
                 await _service.ThemKeAsync(ten, ghiChu, _khoChon.IdKho);
@@ -1382,7 +1377,7 @@ namespace UI
         {
             if (ex is SqlException sqlEx && sqlEx.Number >= 50000)
             {
-                ThongBao.CanhBao(sqlEx.Message, "Thông báo", Window.GetWindow(this));  
+                ThongBao.CanhBao(sqlEx.Message, "Thông báo", Window.GetWindow(this));
                 return;
             }
             ThongBao.BaoLoi(tieuDe, ex, Window.GetWindow(this));
@@ -1396,10 +1391,9 @@ namespace UI
                 Content = new NhapHoSoDatDai(),
                 Width = 1120,
                 Height = 760,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                Owner = Window.GetWindow(this)
+                ShowInTaskbar = false
             };
-            win.ShowDialog();
+            CuaSoHelper.MoHopThoai(win, this);
 
             XoaCache();
             if (_hopChon != null) await NapHoSoAsync(_hopChon);
@@ -1417,10 +1411,9 @@ namespace UI
                 Content = new ChiTietHoSo(idHoSo),
                 Width = 1120,
                 Height = 760,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                Owner = Window.GetWindow(this)
+                ShowInTaskbar = false
             };
-            win.ShowDialog();
+            CuaSoHelper.MoHopThoai(win, this);
         }
 
         private void BatDauTai()
@@ -1465,8 +1458,7 @@ namespace UI
                 Width = 380,
                 SizeToContent = SizeToContent.Height,
                 ResizeMode = ResizeMode.NoResize,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                Owner = Window.GetWindow(this)
+                ShowInTaskbar = false
             };
 
             btnOk.Click += (s, e) =>
@@ -1482,7 +1474,7 @@ namespace UI
 
             DieuHuongBanPhim.Gan(dlg, chuyenBangEnter: false, oDauTien: txt1, nutLuu: btnOk, boQuaDataGrid: false);
             txt1.Focus();
-            if (dlg.ShowDialog() != true) return false;
+            if (CuaSoHelper.MoHopThoai(dlg, this) != true) return false;
 
             giaTri1 = txt1.Text.Trim();
             giaTri2 = txt2.Text.Trim();

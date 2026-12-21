@@ -129,8 +129,7 @@ namespace UI
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Không tải được mục lục của hồ sơ.\n\n" + ex.Message, "Lỗi",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                ThongBao.BaoLoi("Không tải được mục lục của hồ sơ.", ex, Window.GetWindow(this));
             }
             finally
             {
@@ -230,9 +229,8 @@ namespace UI
             var x = ((FrameworkElement)sender).DataContext as HoSoChiTietItem;
             if (x == null) return;
 
-            var hoi = MessageBox.Show("Xóa văn bản \"" + (x.TenVanBan ?? "") + "\" khỏi mục lục?", "Xác nhận xóa",
-                MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
-            if (hoi != MessageBoxResult.Yes) return;
+            if (!ThongBao.XacNhan("Xóa văn bản \"" + (x.TenVanBan ?? "") + "\" khỏi mục lục?", "Xác nhận xóa",
+                MessageBoxImage.Question, Window.GetWindow(this), MessageBoxResult.No)) return;
 
             try
             {
@@ -241,8 +239,7 @@ namespace UI
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Không xóa được văn bản.\n\n" + ex.Message, "Lỗi",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                ThongBao.BaoLoi("Không xóa được văn bản.", ex, Window.GetWindow(this));
             }
         }
 
@@ -258,8 +255,6 @@ namespace UI
             {
                 Title = idSua.HasValue ? "Sửa mục lục chi tiết" : "Thêm mục lục chi tiết",
                 Content = form,
-                Owner = System.Windows.Window.GetWindow(this),
-                WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 Width = 1200,
                 Height = 800,
                 MinWidth = 900,
@@ -269,7 +264,7 @@ namespace UI
 
             form.DongYeuCau += (s, ev) => dlg.Close();
 
-            dlg.ShowDialog();
+            CuaSoHelper.MoHopThoai(dlg, this);
 
             if (form.HasChanges)
                 await LoadAsync(_idHoSo);
@@ -291,7 +286,7 @@ namespace UI
             if (x == null || x.Id <= 0) return;
 
             if (x.CoFile && !ThongBao.XacNhan(
-                "Văn bản này đã đính kèm file \"" + x.TenFileHienThi + "\".\nBạn có muốn chọn file PDF mới để thay thế không?",  "Thay file pdf",
+                "Văn bản này đã đính kèm file \"" + x.TenFileHienThi + "\".\nBạn có muốn chọn file PDF mới để thay thế không?", "Thay file pdf",
                 macDinh: MessageBoxResult.No,
                 chu: System.Windows.Window.GetWindow(this)))
             {
@@ -317,7 +312,7 @@ namespace UI
             }
             catch (Exception ex)
             {
-                ThongBao.BaoLoi("Không đính kèm được file PDF.", ex, System.Windows.Window.GetWindow(this)); 
+                ThongBao.BaoLoi("Không đính kèm được file PDF.", ex, System.Windows.Window.GetWindow(this));
             }
             finally
             {
@@ -354,7 +349,7 @@ namespace UI
             }
             catch (Exception ex)
             {
-                ThongBao.BaoLoi("Không gỡ được file PDF.", ex, System.Windows.Window.GetWindow(this)); 
+                ThongBao.BaoLoi("Không gỡ được file PDF.", ex, System.Windows.Window.GetWindow(this));
             }
             finally
             {

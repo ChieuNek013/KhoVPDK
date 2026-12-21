@@ -346,6 +346,11 @@ namespace UI
 
         private void CapNhatTong()
         {
+            for (int i = 0; i < _thuaDat.Count; i++)
+            {
+                _thuaDat[i].Stt = i + 1;
+            }
+
             decimal tong = _thuaDat.Sum(t => t.DienTich ?? 0m);
             txtTongThua.Text = "Tổng số: " + _thuaDat.Count + " thửa";
             txtTongDienTich.Text = "Tổng diện tích: " + tong.ToString("N2", CauHinh.ViVN) + " m²";

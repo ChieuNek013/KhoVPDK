@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using Microsoft.Data.SqlClient;
 
 namespace UI
@@ -17,6 +18,19 @@ namespace UI
         private int _viTriMocChon = -1;
         private bool _dangLuu;
 
+        private static readonly HashSet<string> CotNhomPhai = new HashSet<string>
+        {
+            "Kho", "Ngăn", "Kệ", "Ghi Chú", "Thao tác"
+        };
+
+        private static readonly HashSet<string> CotToiGian = new HashSet<string>
+        {
+            "Thao tác", "STT", "Mã hồ sơ", "Số hồ sơ", "Tên hồ sơ", "Kho", "Ngăn", "Kệ"
+        };
+
+        private readonly Dictionary<string, System.Windows.Controls.CheckBox> _chkCotTheoTen = new Dictionary<string, System.Windows.Controls.CheckBox>();
+        private bool _dangDongBoChonCot;
+
         #endregion
 
         #region Khởi tạo & Thông báo
@@ -26,21 +40,27 @@ namespace UI
             InitializeComponent();
             dpNgayMuon.SelectedDate = DateTime.Today;
             DieuHuongBanPhim.Gan(this, chuyenBangEnter: true, oDauTien: txtNguoiMuon, nutLuu: btnLuuPhieu);
+            Loaded += (_, _) =>
+            {
+                KhoiTaoMenuChonCot();
+                ApDungXuongDong();
+                CapNhatSoHoSoChon();
+            };
         }
 
         private void ThongBao(string noiDung)
         {
-            System.Windows.MessageBox.Show(noiDung, "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+            UI.ThongBao.ThongTin(noiDung, "Thông báo", Window.GetWindow(this));
         }
 
         private void CanhBao(string noiDung)
         {
-            System.Windows.MessageBox.Show(noiDung, "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+            UI.ThongBao.CanhBao(noiDung, "Thông báo", Window.GetWindow(this));
         }
 
         private void BaoLoi(string noiDung)
         {
-            System.Windows.MessageBox.Show(noiDung, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            UI.ThongBao.BaoLoi(noiDung, "Lỗi", Window.GetWindow(this));
         }
 
         #endregion
@@ -68,6 +88,7 @@ namespace UI
                 item.Stt = stt;
                 item.MaHoSo = hs.MaHoSo ?? string.Empty;
                 item.SoHoSo = hs.SoHoSo ?? string.Empty;
+                item.TenHoSo = hs.TenHoSo ?? string.Empty;
                 item.LoaiHoSo = hs.LoaiHoSo ?? string.Empty;
                 item.NhomHoSo = hs.NhomHoSo ?? string.Empty;
                 item.Kho = hs.Kho ?? string.Empty;
@@ -117,6 +138,16 @@ namespace UI
 
         private void DgPerson_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
+            DependencyObject? d = e.OriginalSource as DependencyObject;
+            while (d != null && !(d is DataGridRow))
+            {
+                if (d is System.Windows.Controls.Primitives.ScrollBar) return;
+                if (d is System.Windows.Controls.Primitives.DataGridColumnHeader) return;
+                d = LayCha(d);
+            }
+
+            if (d == null) return;
+
             ChonNhieuDongHelper.XuLyShiftClickDong<PhieuMuonItem>(
                 dgPerson, e, ref _viTriMocChon,
                 item => item.IsSelected,
@@ -124,10 +155,186 @@ namespace UI
                 CapNhatChonTatCa);
         }
 
+        private static DependencyObject? LayCha(DependencyObject d)
+        {
+            if (d is Visual || d is System.Windows.Media.Media3D.Visual3D)
+                return VisualTreeHelper.GetParent(d);
+            return LogicalTreeHelper.GetParent(d);
+        }
+
         private void CapNhatChonTatCa()
         {
             ChonNhieuDongHelper.CapNhatCheckBoxTatCa(_chkTatCa!, _dsHoSo, item => item.IsSelected);
+            CapNhatSoHoSoChon();
         }
+
+        private void CapNhatSoHoSoChon()
+        {
+            if (tbSoHoSoChon == null) return;
+            int daChon = 0;
+            foreach (var item in _dsHoSo)
+            {
+                if (item.IsSelected) daChon++;
+            }
+            tbSoHoSoChon.Text = $"Đã chọn {daChon} / {_dsHoSo.Count} hồ sơ";
+        }
+
+        #region Tùy chỉnh hiển thị cột & Xuống dòng
+
+        private void KhoiTaoMenuChonCot()
+        {
+            if (dgPerson == null || pnlCotHoSo == null || pnlCotKho == null) return;
+            if (_chkCotTheoTen.Count > 0) return;
+
+            var chkStyle = TryFindResource("CustomFlatCheckBox") as Style;
+
+            foreach (DataGridColumn col in dgPerson.Columns)
+            {
+                string? header = col.Header as string;
+                if (string.IsNullOrWhiteSpace(header)) continue;
+
+                var chk = new System.Windows.Controls.CheckBox
+                {
+                    Content = header,
+                    IsChecked = col.Visibility == Visibility.Visible,
+                    Margin = new Thickness(0, 0, 0, 5),
+                    FontSize = 12.5,
+                    Tag = col
+                };
+                if (chkStyle != null) chk.Style = chkStyle;
+
+                chk.Checked += ChkCot_Changed;
+                chk.Unchecked += ChkCot_Changed;
+
+                bool nhomPhai = CotNhomPhai.Contains(header);
+                (nhomPhai ? pnlCotKho : pnlCotHoSo).Children.Add(chk);
+                _chkCotTheoTen[header] = chk;
+            }
+
+            CapNhatDemCotChon();
+        }
+
+        private void DongBoTrangThaiMenuChonCot()
+        {
+            if (_chkCotTheoTen.Count == 0) return;
+
+            _dangDongBoChonCot = true;
+            try
+            {
+                foreach (var kv in _chkCotTheoTen)
+                {
+                    if (kv.Value.Tag is DataGridColumn col)
+                        kv.Value.IsChecked = col.Visibility == Visibility.Visible;
+                }
+            }
+            finally
+            {
+                _dangDongBoChonCot = false;
+            }
+
+            CapNhatDemCotChon();
+        }
+
+        private void CapNhatDemCotChon()
+        {
+            if (_chkCotTheoTen.Count == 0) return;
+
+            int tong = _chkCotTheoTen.Count;
+            int dangHien = 0;
+            foreach (var kv in _chkCotTheoTen)
+            {
+                if (kv.Value.Tag is DataGridColumn col && col.Visibility == Visibility.Visible)
+                    dangHien++;
+            }
+
+            if (btnChonCot != null)
+                btnChonCot.Content = $"☷ Hiển thị cột ({dangHien}/{tong}) ▾";
+            if (tbDemCotChon != null)
+                tbDemCotChon.Text = $"{dangHien} / {tong} cột";
+        }
+
+        private void BtnChonCot_Click(object sender, RoutedEventArgs e)
+        {
+            if (popChonCot == null) return;
+            KhoiTaoMenuChonCot();
+            DongBoTrangThaiMenuChonCot();
+            popChonCot.IsOpen = !popChonCot.IsOpen;
+        }
+
+        private void ChkCot_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_dangDongBoChonCot) return;
+            if (sender is not System.Windows.Controls.CheckBox chk || chk.Tag is not DataGridColumn col) return;
+
+            bool muonHien = chk.IsChecked == true;
+            if (!muonHien)
+            {
+                int soCotDangHien = 0;
+                foreach (var kv in _chkCotTheoTen)
+                {
+                    if (kv.Value.Tag is DataGridColumn c && c.Visibility == Visibility.Visible)
+                        soCotDangHien++;
+                }
+
+                if (soCotDangHien <= 1)
+                {
+                    _dangDongBoChonCot = true;
+                    chk.IsChecked = true;
+                    _dangDongBoChonCot = false;
+                    return;
+                }
+            }
+
+            col.Visibility = muonHien ? Visibility.Visible : Visibility.Collapsed;
+            CapNhatDemCotChon();
+        }
+
+        private void BtnCotTatCa_Click(object sender, RoutedEventArgs e)
+        {
+            if (dgPerson == null) return;
+            foreach (DataGridColumn col in dgPerson.Columns)
+                col.Visibility = Visibility.Visible;
+            DongBoTrangThaiMenuChonCot();
+        }
+
+        private void BtnCotToiGian_Click(object sender, RoutedEventArgs e)
+        {
+            if (dgPerson == null) return;
+            foreach (DataGridColumn col in dgPerson.Columns)
+            {
+                string? header = col.Header as string;
+                if (header == null) { col.Visibility = Visibility.Visible; continue; }
+                col.Visibility = CotToiGian.Contains(header) ? Visibility.Visible : Visibility.Collapsed;
+            }
+            DongBoTrangThaiMenuChonCot();
+        }
+
+        private void ChkXuongDong_Changed(object sender, RoutedEventArgs e)
+        {
+            ApDungXuongDong();
+        }
+
+        private void ApDungXuongDong()
+        {
+            if (dgPerson == null) return;
+
+            bool xuongDong = chkXuongDong?.IsChecked == true;
+            var styleKey = xuongDong ? "CellWrapTextStyle" : "CellSingleLineTextStyle";
+            var cellStyle = TryFindResource(styleKey) as Style;
+            if (cellStyle == null) return;
+
+            foreach (DataGridColumn col in dgPerson.Columns)
+            {
+                if (col is DataGridTextColumn textCol)
+                    textCol.ElementStyle = cellStyle;
+            }
+
+            dgPerson.RowHeight = xuongDong ? double.NaN : 34;
+            if (dgPerson.ItemsSource != null)
+                dgPerson.Items.Refresh();
+        }
+
+        #endregion
 
         #endregion
 
@@ -157,9 +364,7 @@ namespace UI
             if (string.IsNullOrWhiteSpace(maHoSo))
                 return;
 
-            MessageBoxResult kq = System.Windows.MessageBox.Show("Bạn có chắc muốn xoá hồ sơ " + maHoSo + " khỏi phiếu mượn?", "Xác nhận xoá", MessageBoxButton.YesNo, MessageBoxImage.Question);
-
-            if (kq != MessageBoxResult.Yes)
+            if (!UI.ThongBao.XacNhan("Bạn có chắc muốn xoá hồ sơ " + maHoSo + " khỏi phiếu mượn?", "Xác nhận xoá", MessageBoxImage.Question, Window.GetWindow(this)))
                 return;
 
             PhieuMuonItem? canXoa =
@@ -334,6 +539,7 @@ namespace UI
 
         public string MaHoSo { get; set; } = string.Empty;
         public string SoHoSo { get; set; } = string.Empty;
+        public string TenHoSo { get; set; } = string.Empty;
         public string LoaiHoSo { get; set; } = string.Empty;
         public string NhomHoSo { get; set; } = string.Empty;
         public string Kho { get; set; } = string.Empty;

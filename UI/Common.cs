@@ -4,12 +4,14 @@ using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using Microsoft.Data.SqlClient;
 
 namespace UI
@@ -373,13 +375,230 @@ namespace UI
         }
     }
 
+    public static class CuaSoHelper
+    {
+        private const int GwlStyle = -16;
+        private const int WsMinimizeBox = 0x00020000;
+
+        [DllImport("user32.dll", EntryPoint = "GetWindowLong")]
+        private static extern int GetWindowLong32(IntPtr hWnd, int nIndex);
+
+        [DllImport("user32.dll", EntryPoint = "SetWindowLong")]
+        private static extern int SetWindowLong32(IntPtr hWnd, int nIndex, int dwNewLong);
+
+        [DllImport("user32.dll", EntryPoint = "GetWindowLongPtr")]
+        private static extern IntPtr GetWindowLongPtr64(IntPtr hWnd, int nIndex);
+
+        [DllImport("user32.dll", EntryPoint = "SetWindowLongPtr")]
+        private static extern IntPtr SetWindowLongPtr64(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+
+        private static bool LaCuaSoHopLeLamChu(Window w, Window boQua)
+        {
+            if (w == null || ReferenceEquals(w, boQua)) return false;
+            try
+            {
+                if (!w.IsLoaded || !w.IsVisible) return false;
+                var helper = new WindowInteropHelper(w);
+                return helper.Handle != IntPtr.Zero;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public static Window TimCuaSoChu(DependencyObject nguon = null, Window boQua = null)
+        {
+            if (nguon is Window wTrucTiep && LaCuaSoHopLeLamChu(wTrucTiep, boQua))
+                return wTrucTiep;
+
+            if (nguon != null)
+            {
+                Window wNguon = Window.GetWindow(nguon);
+                if (LaCuaSoHopLeLamChu(wNguon, boQua))
+                    return wNguon;
+            }
+
+            var app = System.Windows.Application.Current;
+            if (app == null) return null;
+
+            Window active = null;
+            Window visible = null;
+
+            foreach (Window w in app.Windows)
+            {
+                if (!LaCuaSoHopLeLamChu(w, boQua)) continue;
+                visible = w;
+                if (w.IsActive) active = w;
+            }
+
+            if (active != null) return active;
+            if (visible != null) return visible;
+
+            Window main = app.MainWindow;
+            return LaCuaSoHopLeLamChu(main, boQua) ? main : null;
+        }
+
+        public static void VoHieuHoaNutThuNho(Window win)
+        {
+            if (win == null) return;
+
+            EventHandler onSourceInit = null;
+            onSourceInit = (s, e) =>
+            {
+                win.SourceInitialized -= onSourceInit;
+                try
+                {
+                    IntPtr hwnd = new WindowInteropHelper(win).Handle;
+                    if (hwnd == IntPtr.Zero) return;
+
+                    if (IntPtr.Size == 8)
+                    {
+                        long style = GetWindowLongPtr64(hwnd, GwlStyle).ToInt64();
+                        SetWindowLongPtr64(hwnd, GwlStyle, new IntPtr(style & ~WsMinimizeBox));
+                    }
+                    else
+                    {
+                        int style = GetWindowLong32(hwnd, GwlStyle);
+                        SetWindowLong32(hwnd, GwlStyle, style & ~WsMinimizeBox);
+                    }
+                }
+                catch
+                {
+                }
+            };
+            win.SourceInitialized += onSourceInit;
+
+            win.StateChanged += (s, e) =>
+            {
+                if (win.WindowState == WindowState.Minimized)
+                {
+                    win.WindowState = WindowState.Normal;
+                    try { win.Activate(); } catch { }
+                }
+            };
+        }
+
+        public static void ChuanHoaKichThuocVaViTri(Window win)
+        {
+            if (win == null) return;
+
+            Rect area = SystemParameters.WorkArea;
+            double maxW = Math.Max(320, area.Width - 32);
+            double maxH = Math.Max(220, area.Height - 32);
+
+            if (!double.IsNaN(win.MinWidth) && win.MinWidth > maxW)
+                win.MinWidth = maxW;
+            if (!double.IsNaN(win.MinHeight) && win.MinHeight > maxH)
+                win.MinHeight = maxH;
+            if (!double.IsNaN(win.Width) && win.Width > maxW)
+                win.Width = maxW;
+            if (!double.IsNaN(win.Height) && win.Height > maxH)
+                win.Height = maxH;
+
+            RoutedEventHandler onLoaded = null;
+            onLoaded = (s, e) =>
+            {
+                win.Loaded -= onLoaded;
+                try
+                {
+                    Rect wa = SystemParameters.WorkArea;
+                    double w = win.ActualWidth > 0 ? win.ActualWidth : (double.IsNaN(win.Width) ? 460 : win.Width);
+                    double h = win.ActualHeight > 0 ? win.ActualHeight : (double.IsNaN(win.Height) ? 240 : win.Height);
+
+                    if (w > wa.Width - 20) win.Width = Math.Max(320, wa.Width - 20);
+                    if (h > wa.Height - 20 && win.SizeToContent == SizeToContent.Manual)
+                        win.Height = Math.Max(220, wa.Height - 20);
+
+                    if (win.Left + w > wa.Right) win.Left = Math.Max(wa.Left, wa.Right - w);
+                    if (win.Top + h > wa.Bottom) win.Top = Math.Max(wa.Top, wa.Bottom - h);
+                    if (win.Left < wa.Left) win.Left = wa.Left;
+                    if (win.Top < wa.Top) win.Top = wa.Top;
+
+                    win.Activate();
+                }
+                catch
+                {
+                }
+            };
+            win.Loaded += onLoaded;
+        }
+
+        public static bool? MoHopThoai(Window dlg, DependencyObject nguon = null, bool chanThuNho = true)
+        {
+            if (dlg == null) throw new ArgumentNullException(nameof(dlg));
+
+            Window owner = TimCuaSoChu(nguon ?? dlg.Owner, boQua: dlg);
+            if (owner != null)
+            {
+                dlg.Owner = owner;
+                dlg.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            }
+            else
+            {
+                dlg.Owner = null;
+                dlg.ShowInTaskbar = true;
+                dlg.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            }
+
+            ChuanHoaKichThuocVaViTri(dlg);
+            if (chanThuNho && owner != null)
+                VoHieuHoaNutThuNho(dlg);
+
+            EventHandler onClosed = null;
+            onClosed = (s, e) =>
+            {
+                dlg.Closed -= onClosed;
+                if (owner != null && LaCuaSoHopLeLamChu(owner, dlg))
+                {
+                    try
+                    {
+                        if (owner.WindowState == WindowState.Minimized)
+                            owner.WindowState = WindowState.Normal;
+                        owner.Activate();
+                    }
+                    catch
+                    {
+                    }
+                }
+            };
+            dlg.Closed += onClosed;
+
+            return dlg.ShowDialog();
+        }
+    }
+
     public static class ThongBao
     {
         private static MessageBoxResult Hien(string noiDung, string tieuDe, MessageBoxButton nut,
-            MessageBoxImage bieuTuong, Window chu, MessageBoxResult macDinh = MessageBoxResult.None)
+            MessageBoxImage bieuTuong, Window chu, MessageBoxResult macDinh = MessageBoxResult.None,
+            string chiTiet = null)
         {
-            if (chu == null) return System.Windows.MessageBox.Show(noiDung, tieuDe, nut, bieuTuong, macDinh);
-            return System.Windows.MessageBox.Show(chu, noiDung, tieuDe, nut, bieuTuong, macDinh);
+            var app = System.Windows.Application.Current;
+            if (app?.Dispatcher != null && !app.Dispatcher.CheckAccess())
+            {
+                return app.Dispatcher.Invoke(() => Hien(noiDung, tieuDe, nut, bieuTuong, chu, macDinh, chiTiet));
+            }
+
+            Window owner = CuaSoHelper.TimCuaSoChu(chu);
+            try
+            {
+                if (app != null)
+                {
+                    var dlg = new ThongBaoWindow(noiDung, tieuDe, nut, bieuTuong, macDinh, chiTiet);
+                    CuaSoHelper.MoHopThoai(dlg, owner, chanThuNho: true);
+                    return dlg.KetQua;
+                }
+            }
+            catch
+            {
+            }
+
+            string dayDu = string.IsNullOrWhiteSpace(chiTiet)
+                ? (noiDung ?? string.Empty)
+                : (noiDung + "\n\n" + chiTiet);
+            if (owner == null) return System.Windows.MessageBox.Show(dayDu, tieuDe, nut, bieuTuong, macDinh);
+            return System.Windows.MessageBox.Show(owner, dayDu, tieuDe, nut, bieuTuong, macDinh);
         }
 
         public static void ThongTin(string noiDung, string tieuDe = "Thông báo", Window chu = null)
@@ -394,14 +613,24 @@ namespace UI
 
         public static void BaoThieu(string noiDung, System.Windows.Controls.Control oCanFocus)
         {
-            CanhBao(noiDung, "Thiếu hoặc sai thông tin");
+            Window chu = oCanFocus != null ? Window.GetWindow(oCanFocus) : null;
+            CanhBao(noiDung, "Thiếu hoặc sai thông tin", chu);
             if (oCanFocus != null) oCanFocus.Focus();
         }
 
         public static void BaoLoi(string tieuDe, Exception ex, Window chu = null)
         {
             AppLogger.LogError(tieuDe, ex);
-            Hien(tieuDe + "\n\n" + ex.Message, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error, chu);
+            string thongDiep = ex != null && !string.IsNullOrWhiteSpace(ex.Message)
+                ? tieuDe + "\n\n" + ex.Message
+                : tieuDe;
+            string chiTiet = ex != null ? ex.ToString() : null;
+            Hien(thongDiep, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error, chu, MessageBoxResult.OK, chiTiet);
+        }
+
+        public static void BaoLoi(string noiDung, string tieuDe = "Lỗi", Window chu = null)
+        {
+            Hien(noiDung, tieuDe, MessageBoxButton.OK, MessageBoxImage.Error, chu, MessageBoxResult.OK);
         }
 
         public static bool XacNhan(string noiDung, string tieuDe = "Xác nhận",

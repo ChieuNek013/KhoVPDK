@@ -363,10 +363,8 @@
                         </Border>
                     </StackPanel>
 
-                    <!--  CỘT PHẢI ============ -->
                     <StackPanel Grid.Column="2">
 
-                        <!-- Lưu trữ & thời gian -->
                         <Border Style="{StaticResource CardStyle}">
                             <StackPanel>
                                 <Border Style="{StaticResource SectionHeaderStyle}">

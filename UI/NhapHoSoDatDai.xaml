@@ -300,6 +300,14 @@
                                         </DataGrid.Resources>
 
                                         <DataGrid.Columns>
+                                            <DataGridTextColumn Header="STT" Width="50" Binding="{Binding Stt}">
+                                                <DataGridTextColumn.ElementStyle>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                    </Style>
+                                                </DataGridTextColumn.ElementStyle>
+                                            </DataGridTextColumn>
+
                                             <DataGridTextColumn Header="Số tờ" Width="*" Binding="{Binding SoTo}">
                                                 <DataGridTextColumn.ElementStyle>
                                                     <Style TargetType="TextBlock">

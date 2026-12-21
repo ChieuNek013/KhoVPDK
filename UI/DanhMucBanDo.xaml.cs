@@ -125,7 +125,10 @@ namespace UI
         {
             var row = ((FrameworkElement)sender).DataContext as ToBanDoRow;
             if (row == null || !row.CoFile) return;
-            HoSoFileService.MoAnToan(row.FileLocation);
+            if (row.DanhSachFile.Count > 0)
+                HoSoFileService.MoTheoDanhSach(sender as FrameworkElement, row.DanhSachFile);
+            else
+                HoSoFileService.MoAnToan(row.FileLocation);
         }
 
         private async void BtnThemHoacDoiFileDgn_Click(object sender, RoutedEventArgs e)
@@ -134,28 +137,22 @@ namespace UI
             var row = ((FrameworkElement)sender).DataContext as ToBanDoRow;
             if (row == null || row.Id <= 0) return;
 
-            if (row.CoFile && !ThongBao.XacNhan(
-                "Tờ số " + row.ToSo + " đã đính kèm file \"" + row.TenFileHienThi + "\".\nBạn có muốn chọn file DGN mới để thay thế không?",
-                "Thay file DGN"))
-            {
-                return;
-            }
-
-            string duongDan = HoSoFileService.ChonTepDgn();
-            if (string.IsNullOrWhiteSpace(duongDan)) return;
+            List<string> dsChon = HoSoFileService.ChonNhieuTepDgn("Chọn tệp bản đồ DGN / PDF cho tờ số " + row.ToSo + " (chọn được nhiều file)");
+            if (dsChon.Count == 0) return;
 
             _dangXuLyFile = true;
             Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
             try
             {
-                FileDinhKem file = await _fileService.ThemDgnAsync(row.Id, _idHoSoBD, duongDan, IdUser ?? PhienDangNhap.IdUser);
-                row.CapNhatFileDinhKem(file);
+                List<FileDinhKem> dsDaLuu = await _fileService.ThemNhieuFileBanDoAsync(
+                    row.Id, _idHoSoBD, dsChon, IdUser ?? PhienDangNhap.IdUser);
+                row.ThemNhieuFileVaoDanhSach(dsDaLuu);
                 HasChanges = true;
                 dgPerson.Items.Refresh();
             }
             catch (Exception ex)
             {
-                ThongBao.BaoLoi("Không đính kèm được file DGN.", ex);
+                ThongBao.BaoLoi("Không đính kèm được file bản đồ.", ex);
             }
             finally
             {
@@ -213,8 +210,6 @@ namespace UI
             {
                 Title = row != null ? "Sửa mục lục chi tiết" : "Nhập mục lục chi tiết",
                 Content = form,
-                Owner = System.Windows.Window.GetWindow(this),
-                WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 Width = 1150,
                 Height = 640,
                 MinWidth = 950,
@@ -223,7 +218,7 @@ namespace UI
             };
 
             form.DongYeuCau += (s, ev) => dlg.Close();
-            dlg.ShowDialog();
+            CuaSoHelper.MoHopThoai(dlg, this);
 
             if (form.DaThayDoi)
             {

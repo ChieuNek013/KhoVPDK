@@ -60,6 +60,32 @@ namespace UI
             return result;
         }
 
+        public static async Task<List<LookupItem>> GetLookupTheoDonViAsync(string tenSp, CancellationToken ct = default)
+        {
+            var result = new List<LookupItem>();
+            using (var conn = DbConnectionProvider.GetConnection())
+            {
+                await conn.OpenAsync(ct).ConfigureAwait(false);
+                using (var cmd = new SqlCommand(tenSp, conn)
+                {
+                    CommandType = System.Data.CommandType.StoredProcedure
+                })
+                {
+                    await PhamViDonVi.GanThamSoDonViAnToanAsync(cmd, tenSp, ct: ct).ConfigureAwait(false);
+                    using (var rd = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false))
+                    {
+                        while (await rd.ReadAsync(ct).ConfigureAwait(false))
+                        {
+                            string name = rd.IsDBNull(1) ? string.Empty : Convert.ToString(rd.GetValue(1))!.Trim();
+                            if (name.Length == 0) continue;
+                            result.Add(new LookupItem { Id = Convert.ToInt32(rd.GetValue(0)), Name = name });
+                        }
+                    }
+                }
+            }
+            return result;
+        }
+
         public static Task<List<string>> GetNamesAsync(string sql, params SqlParameter[] ps)
             => GetNamesAsync(sql, CancellationToken.None, ps);
 

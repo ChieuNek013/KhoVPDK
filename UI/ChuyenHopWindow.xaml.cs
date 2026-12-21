@@ -107,22 +107,13 @@ namespace UI
                 var tKho = _service.LayDanhSachKhoAsync(null, null, null);
                 await Task.WhenAll(tDonVi, tKho);
 
-                _dsChiNhanh = new List<DonViItem>
-                {
-                    new DonViItem { Id = string.Empty, Ten = "-- Tất cả chi nhánh --" }
-                };
-                _dsChiNhanh.AddRange(await tDonVi);
-                cboChiNhanh.ItemsSource = _dsChiNhanh;
-
+                List<DonViItem> dsDonVi = await tDonVi;
                 int idKhoMacDinh = _dsHop.FirstOrDefault()?.IdKhoHienTai ?? 0;
                 string? idDonViMacDinh = (await tKho)
                     .FirstOrDefault(k => k.IdKho == idKhoMacDinh)?.IdDonVi;
 
-                int idx = string.IsNullOrWhiteSpace(idDonViMacDinh)
-                    ? 0
-                    : _dsChiNhanh.FindIndex(x => string.Equals(x.Id, idDonViMacDinh, StringComparison.OrdinalIgnoreCase));
-
-                cboChiNhanh.SelectedIndex = idx >= 0 ? idx : 0;
+                _dsChiNhanh = PhamViDonVi.LocDanhSachDonVi(dsDonVi, themMucTatCa: true, "-- Tất cả chi nhánh --");
+                PhamViDonVi.ApDungComboBoxDonVi(cboChiNhanh, dsDonVi, themMucTatCa: true, "-- Tất cả chi nhánh --", idDonViMacDinh);
             }
             catch (Exception ex)
             {
@@ -362,7 +353,7 @@ namespace UI
                 if (string.IsNullOrWhiteSpace(idDonViDich))
                     idDonViDich = khoItem.Kho.IdDonVi;
 
-                await _service.ChuyenHopAsync(idsCanChuyen, nganDich.IdNgan, idDonViDich);  
+                await _service.ChuyenHopAsync(idsCanChuyen, nganDich.IdNgan, idDonViDich);
                 IdKhoDich = khoItem.Kho.IdKho;
                 IdKeDich = keItem.Ke.IdKe;
                 IdNganDich = nganDich.IdNgan;
@@ -388,7 +379,7 @@ namespace UI
         {
             _dangTai = isLoading;
             loadingOverlay.Visibility = isLoading ? Visibility.Visible : Visibility.Collapsed;
-            btnXacNhan.IsEnabled = !isLoading && cboNgan.SelectedItem is NganChonItem n && _dsHop.Any(x => x.IdNganHienTai != n.Ngan.IdNgan);   
+            btnXacNhan.IsEnabled = !isLoading && cboNgan.SelectedItem is NganChonItem n && _dsHop.Any(x => x.IdNganHienTai != n.Ngan.IdNgan);
             Mouse.OverrideCursor = isLoading ? WpfCursors.Wait : null;
         }
 

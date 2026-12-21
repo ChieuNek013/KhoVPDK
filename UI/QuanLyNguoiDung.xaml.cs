@@ -47,7 +47,7 @@ namespace UI
         public string LanDangNhapCuoiText => LanDangNhapCuoi.HasValue
             ? LanDangNhapCuoi.Value.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture) : "Chưa đăng nhập";
 
-        public string SoNgayKhongDangNhapText => LanDangNhapCuoi.HasValue  ? $"{SoNgayKhongDangNhap} ngày" : $"Chưa ĐN ({SoNgayKhongDangNhap} ngày)";
+        public string SoNgayKhongDangNhapText => LanDangNhapCuoi.HasValue ? $"{SoNgayKhongDangNhap} ngày" : $"Chưa ĐN ({SoNgayKhongDangNhap} ngày)";
 
         public bool CanhBaoKhongDangNhap => SoNgayKhongDangNhap >= 30 || !LanDangNhapCuoi.HasValue;
 
@@ -258,7 +258,7 @@ namespace UI
                     newId = Convert.ToInt32(scalar);
                 }
 
-                await GhiNhatKyTrongGiaoDichAsync(  conn, tran, "Quản lý người dùng", "Thêm mới", "TBLNguoiDung",
+                await GhiNhatKyTrongGiaoDichAsync(conn, tran, "Quản lý người dùng", "Thêm mới", "TBLNguoiDung",
                     newId.ToString(CultureInfo.InvariantCulture), $"Tạo tài khoản {item.UserName.Trim()} ({item.HoTen.Trim()})").ConfigureAwait(false);
 
                 return newId;
@@ -303,8 +303,8 @@ namespace UI
                 if (cu.NgungSuDung != moi.NgungSuDung)
                     thayDoi.Add($"NgungSuDung: [{cu.NgungSuDung}] -> [{moi.NgungSuDung}]");
 
-                await GhiNhatKyTrongGiaoDichAsync(  conn, tran, "Quản lý người dùng", "Cập nhật", "TBLNguoiDung",
-                    moi.IdUser.ToString(CultureInfo.InvariantCulture),GhepNoiDungThayDoi($"Cập nhật tài khoản {moi.UserName}", thayDoi)).ConfigureAwait(false);
+                await GhiNhatKyTrongGiaoDichAsync(conn, tran, "Quản lý người dùng", "Cập nhật", "TBLNguoiDung",
+                    moi.IdUser.ToString(CultureInfo.InvariantCulture), GhepNoiDungThayDoi($"Cập nhật tài khoản {moi.UserName}", thayDoi)).ConfigureAwait(false);
 
                 return true;
             });
@@ -328,8 +328,8 @@ namespace UI
                     await cmd.ExecuteNonQueryAsync().ConfigureAwait(false);
                 }
 
-                await GhiNhatKyTrongGiaoDichAsync( conn, tran,  "Quản lý người dùng", "Đặt lại mật khẩu", "TBLNguoiDung",
-                    idUser.ToString(CultureInfo.InvariantCulture),$"Đặt lại mật khẩu cho tài khoản {userName}").ConfigureAwait(false);
+                await GhiNhatKyTrongGiaoDichAsync(conn, tran, "Quản lý người dùng", "Đặt lại mật khẩu", "TBLNguoiDung",
+                    idUser.ToString(CultureInfo.InvariantCulture), $"Đặt lại mật khẩu cho tài khoản {userName}").ConfigureAwait(false);
 
                 return true;
             });
@@ -352,7 +352,7 @@ namespace UI
                 }
 
                 await GhiNhatKyTrongGiaoDichAsync(
-                    conn, tran,  "Quản lý người dùng", ngungSuDung ? "Khóa tài khoản" : "Mở khóa tài khoản", "TBLNguoiDung",
+                    conn, tran, "Quản lý người dùng", ngungSuDung ? "Khóa tài khoản" : "Mở khóa tài khoản", "TBLNguoiDung",
                     idUser.ToString(CultureInfo.InvariantCulture), $"{(ngungSuDung ? "Khóa" : "Mở khóa")} tài khoản {userName}").ConfigureAwait(false);
 
                 return true;
@@ -374,14 +374,14 @@ namespace UI
                     await cmd.ExecuteNonQueryAsync().ConfigureAwait(false);
                 }
 
-                await GhiNhatKyTrongGiaoDichAsync( conn, tran,  "Quản lý người dùng", "Xóa", "TBLNguoiDung",
-                    idUser.ToString(CultureInfo.InvariantCulture),  $"Xóa tài khoản {userName}").ConfigureAwait(false);
+                await GhiNhatKyTrongGiaoDichAsync(conn, tran, "Quản lý người dùng", "Xóa", "TBLNguoiDung",
+                    idUser.ToString(CultureInfo.InvariantCulture), $"Xóa tài khoản {userName}").ConfigureAwait(false);
 
                 return true;
             });
         }
 
-        public async Task<ChiTietPhanQuyenUser> LayChiTietPhanQuyenAsync(int idUser, CancellationToken ct = default) 
+        public async Task<ChiTietPhanQuyenUser> LayChiTietPhanQuyenAsync(int idUser, CancellationToken ct = default)
         {
             PhanQuyen.BatBuocLaAdmin("xem phân quyền người dùng");
             var kq = new ChiTietPhanQuyenUser();
@@ -494,10 +494,36 @@ namespace UI
         private int _tongTaiKhoan;
         private int _tongTrang;
 
+        private readonly List<(DataGridColumn Col, System.Windows.Controls.CheckBox CheckBox, string Header)> _tuyChonCot = new();
+        private bool _dangDongBoCot;
+
+        private static readonly HashSet<string> CotToiGian = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "STT", "Tài khoản", "Họ tên", "Nhóm quyền", "Trạng thái", "Thao tác"
+        };
+
+        private static readonly HashSet<string> CotCoBan = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "STT", "Tài khoản", "Họ tên", "Đơn vị", "Phòng ban", "Nhóm quyền",
+            "Đăng nhập cuối", "Không ĐN (ngày)", "Trạng thái", "Thao tác"
+        };
+
+        private static readonly HashSet<string> CotNhomTaiKhoan = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "STT", "Tài khoản", "Họ tên", "Đơn vị", "Phòng ban", "Chức vụ"
+        };
+
+        private static readonly HashSet<string> CotGiuStyleRieng = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "STT", "Không ĐN (ngày)", "Trạng thái"
+        };
+
         public QuanLyNguoiDung()
         {
             InitializeComponent();
             DieuHuongBanPhim.Gan(this, nutLuu: btnLuu);
+            KhoiTaoTuyChonCot();
+            ApDungXuongDong(true);
             Loaded += QuanLyNguoiDung_Loaded;
         }
 
@@ -554,7 +580,7 @@ namespace UI
             }
             catch (Exception ex)
             {
-                ThongBao.BaoLoi("Không tải được danh mục quản lý người dùng.", ex, Window.GetWindow(this)); 
+                ThongBao.BaoLoi("Không tải được danh mục quản lý người dùng.", ex, Window.GetWindow(this));
             }
             finally
             {
@@ -618,12 +644,12 @@ namespace UI
             tbTongTaiKhoan.Text = kq.TongTaiKhoan.ToString("N0", CultureInfo.InvariantCulture);
             tbDangHoatDong.Text = kq.DangHoatDong.ToString("N0", CultureInfo.InvariantCulture);
             tbNgungSuDung.Text = kq.NgungSuDung.ToString("N0", CultureInfo.InvariantCulture);
-            tbLauKhongDangNhap.Text = kq.LauKhongDangNhap.ToString("N0", CultureInfo.InvariantCulture); 
+            tbLauKhongDangNhap.Text = kq.LauKhongDangNhap.ToString("N0", CultureInfo.InvariantCulture);
         }
 
         private void CapNhatPhanTrang()
         {
-            PhanTrang.Ve(pnlSoTrang, tbTongTrang, txtSoTrang, _trangHienTai, _tongTrang, _tongTaiKhoan == 0, BtnSoTrang_Click);  
+            PhanTrang.Ve(pnlSoTrang, tbTongTrang, txtSoTrang, _trangHienTai, _tongTrang, _tongTaiKhoan == 0, BtnSoTrang_Click);
             btnTrangDau.IsEnabled = _tongTrang > 1 && _trangHienTai > 1;
             btnTrangTruoc.IsEnabled = _tongTrang > 1 && _trangHienTai > 1;
             btnTrangSau.IsEnabled = _tongTrang > 1 && _trangHienTai < _tongTrang;
@@ -632,7 +658,7 @@ namespace UI
 
         private async void BtnSoTrang_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is System.Windows.Controls.Button btn && int.TryParse(Convert.ToString(btn.Content), out int trang))  
+            if (sender is System.Windows.Controls.Button btn && int.TryParse(Convert.ToString(btn.Content), out int trang))
             {
                 if (trang == _trangHienTai) return;
                 _trangHienTai = trang;
@@ -692,7 +718,7 @@ namespace UI
         {
             if (_dangTaiDanhMuc || !IsLoaded) return;
             if (cboSoDong.SelectedItem is ComboBoxItem cbi &&
-                int.TryParse(Convert.ToString(cbi.Tag), out int soDong) && soDong > 0)  
+                int.TryParse(Convert.ToString(cbi.Tag), out int soDong) && soDong > 0)
             {
                 if (_soDongMoiTrang == soDong) return;
                 _soDongMoiTrang = soDong;
@@ -906,7 +932,7 @@ namespace UI
             }
             if (userName.Contains(' '))
             {
-                thongBaoLoi = "Tên đăng nhập không được chứa khoảng trắng.";  
+                thongBaoLoi = "Tên đăng nhập không được chứa khoảng trắng.";
                 txtUserName.Focus();
                 return null;
             }
@@ -1243,5 +1269,126 @@ namespace UI
                 ThongBao.BaoLoi("Không xóa được tài khoản.", ex, Window.GetWindow(this));
             }
         }
+
+        #region Tùy chỉnh hiển thị cột & xuống dòng
+
+        private void KhoiTaoTuyChonCot()
+        {
+            pnlCotTaiKhoan.Children.Clear();
+            pnlCotQuyenTrangThai.Children.Clear();
+            _tuyChonCot.Clear();
+
+            var chkStyle = TryFindResource("CustomFlatCheckBox") as Style;
+
+            for (int i = 0; i < dgNguoiDung.Columns.Count; i++)
+            {
+                var col = dgNguoiDung.Columns[i];
+                string header = col.Header?.ToString()?.Trim() ?? $"Cột {i + 1}";
+
+                var cb = new System.Windows.Controls.CheckBox
+                {
+                    Content = header,
+                    IsChecked = col.Visibility == Visibility.Visible,
+                    Margin = new Thickness(0, 3, 0, 3),
+                    FontSize = 12.5,
+                    Tag = col
+                };
+                if (chkStyle != null) cb.Style = chkStyle;
+
+                cb.Checked += ChkCot_Changed;
+                cb.Unchecked += ChkCot_Changed;
+
+                if (CotNhomTaiKhoan.Contains(header))
+                    pnlCotTaiKhoan.Children.Add(cb);
+                else
+                    pnlCotQuyenTrangThai.Children.Add(cb);
+
+                _tuyChonCot.Add((col, cb, header));
+            }
+
+            CapNhatDemCot();
+        }
+
+        private void BtnChonCot_Click(object sender, RoutedEventArgs e)
+        {
+            popChonCot.IsOpen = !popChonCot.IsOpen;
+        }
+
+        private void ChkCot_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_dangDongBoCot) return;
+            if (sender is System.Windows.Controls.CheckBox cb && cb.Tag is DataGridColumn col)
+            {
+                col.Visibility = cb.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+                CapNhatDemCot();
+            }
+        }
+
+        private void BtnCotCoBan_Click(object sender, RoutedEventArgs e) => ApDungNhomCot(CotCoBan);
+
+        private void BtnCotTatCa_Click(object sender, RoutedEventArgs e) => ApDungNhomCot(null);
+
+        private void BtnCotToiGian_Click(object sender, RoutedEventArgs e) => ApDungNhomCot(CotToiGian);  
+
+        private void ApDungNhomCot(HashSet<string>? choPhep)
+        {
+            _dangDongBoCot = true;
+            try
+            {
+                foreach (var (col, cb, header) in _tuyChonCot)
+                {
+                    bool hien = choPhep == null || choPhep.Contains(header);
+                    col.Visibility = hien ? Visibility.Visible : Visibility.Collapsed;
+                    cb.IsChecked = hien;
+                }
+            }
+            finally
+            {
+                _dangDongBoCot = false;
+            }
+            CapNhatDemCot();
+        }
+
+        private void CapNhatDemCot()
+        {
+            int tong = _tuyChonCot.Count;
+            int dangHien = _tuyChonCot.Count(x => x.Col.Visibility == Visibility.Visible);
+            tbDemCotChon.Text = $"{dangHien} / {tong} cột";
+            btnChonCot.Content = $"☷ Hiển thị cột ({dangHien}/{tong}) ▾";
+        }
+
+        private void ChkXuongDong_Changed(object sender, RoutedEventArgs e)
+        {
+            if (!IsLoaded) return;
+            ApDungXuongDong(chkXuongDong.IsChecked == true);
+        }
+
+        private void ApDungXuongDong(bool xuongDong)
+        {
+            var styleKey = xuongDong ? "CellWrapTextStyle" : "CellSingleLineTextStyle";
+            var cellStyle = TryFindResource(styleKey) as Style;
+
+            dgNguoiDung.RowHeight = xuongDong ? double.NaN : 34;
+
+            if (cellStyle != null)
+            {
+                foreach (var col in dgNguoiDung.Columns)
+                {
+                    if (col is DataGridTextColumn textCol)
+                    {
+                        string header = textCol.Header?.ToString()?.Trim() ?? string.Empty;
+                        if (CotGiuStyleRieng.Contains(header)) continue;
+                        textCol.ElementStyle = cellStyle;
+                    }
+                }
+            }
+
+            if (dgNguoiDung.ItemsSource != null)
+            {
+                dgNguoiDung.Items.Refresh();
+            }
+        }
+
+        #endregion
     }
 }

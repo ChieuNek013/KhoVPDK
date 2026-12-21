@@ -59,12 +59,14 @@ namespace UI
         {
             if (nguoiDung == null) throw new ArgumentNullException(nameof(nguoiDung));
             lock (_khoa) _hienTai = nguoiDung;
+            PhamViDonVi.XoaCacheKhiDoiPhien();
         }
 
         public static void XoaPhien()
         {
             lock (_khoa) _hienTai = null;
             PhanQuyen.XoaQuyen();
+            PhamViDonVi.XoaCacheKhiDoiPhien();
         }
     }
 

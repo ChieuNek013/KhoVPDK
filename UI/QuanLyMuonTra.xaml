@@ -15,21 +15,21 @@
     </UserControl.Resources>
 
     <DockPanel Background="White">
-        <Border DockPanel.Dock="Top" Background="White" Height="65" BorderBrush="{StaticResource ColorBorder}" BorderThickness="0,0,0,1">
-            <Grid Margin="30,0">
+        <Border DockPanel.Dock="Top" Background="White" Height="48" BorderBrush="{StaticResource ColorBorder}" BorderThickness="0,0,0,1">
+            <Grid Margin="14,0">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-                    <TextBlock Text="📄" Foreground="{StaticResource Brush.Accent.Primary}" FontSize="20" Margin="0,0,8,0"/>
-                    <TextBlock Text="Mượn Trả Hồ Sơ" Foreground="#0F172A" FontWeight="Bold" FontSize="18"/>
+                    <TextBlock Text="📄" Foreground="{StaticResource Brush.Accent.Primary}" FontSize="17" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Mượn Trả Hồ Sơ" Foreground="#0F172A" FontWeight="Bold" FontSize="15.5" VerticalAlignment="Center"/>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <RadioButton  Content="🔍 Tra cứu" IsChecked="True" Click="OpenTraCuuMuonTra_Click" Margin="10,0" VerticalAlignment="Center" Height="40" Width="120" Style="{StaticResource CustomFlatToggleButton}"/>
-                    <RadioButton Content="🛒 Phiếu mượn" Click="OpenWindow1_Click" Margin="10,0" VerticalAlignment="Center" Height="40" Width="120" Style="{StaticResource CustomFlatToggleButton}" />
+                    <RadioButton Content="🔍 Tra cứu" IsChecked="True" Click="OpenTraCuuMuonTra_Click" Margin="6,0" VerticalAlignment="Center" Height="34" Width="120" Style="{StaticResource CustomFlatToggleButton}"/>
+                    <RadioButton Content="🛒 Phiếu mượn" Click="OpenWindow1_Click" Margin="6,0" VerticalAlignment="Center" Height="34" Width="125" Style="{StaticResource CustomFlatToggleButton}" />
                 </StackPanel>
             </Grid>
         </Border>
 
-        <Grid Margin="10">
+        <Grid Margin="4">
             <!-- Để trống để C# tự thêm con vào -->
             <ScrollViewer x:Name="MuonTraView"></ScrollViewer>
         </Grid>

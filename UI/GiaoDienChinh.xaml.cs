@@ -41,8 +41,8 @@ namespace UI
 
         private void BtnDoiMatKhau_Click(object sender, RoutedEventArgs e)
         {
-            var dlg = new DoiMatKhauWindow { Owner = this };
-            dlg.ShowDialog();
+            var dlg = new DoiMatKhauWindow();
+            CuaSoHelper.MoHopThoai(dlg, this);
         }
 
         private async void BtnDangXuat_Click(object sender, RoutedEventArgs e)

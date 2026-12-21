@@ -14,7 +14,7 @@ namespace UI
         private int _idHoSo;
         private List<NhatKyItem> _ds = new List<NhatKyItem>();
 
-         public bool HasChanges { get; private set; }
+        public bool HasChanges { get; private set; }
 
         public event Action<int>? MoPhieu;
         public event Action<int>? DaNap;
@@ -68,13 +68,13 @@ namespace UI
 
         #region Sự kiện
 
-         private void Phieu_Click(object sender, MouseButtonEventArgs e)
+        private void Phieu_Click(object sender, MouseButtonEventArgs e)
         {
             if (((FrameworkElement)sender).DataContext is NhatKyItem item)
                 MoPhieu?.Invoke(item.Id);
         }
 
-         private async void BtnGhiNhanTra_Click(object sender, RoutedEventArgs e)
+        private async void BtnGhiNhanTra_Click(object sender, RoutedEventArgs e)
         {
             NhatKyItem? dangMuon = _ds.FirstOrDefault(x => !x.DaTra);
             if (dangMuon == null) return;
@@ -91,20 +91,9 @@ namespace UI
                 ShowInTaskbar = false
             };
 
-            System.Windows.Window? owner = System.Windows.Window.GetWindow(this);
-            if (owner != null)
-            {
-                win.Owner = owner;
-                win.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            }
-            else
-            {
-                win.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            }
-
             bool daLuu = false;
             phieu.DongPhieu += luu => { daLuu = luu; win.Close(); };
-            win.ShowDialog();
+            CuaSoHelper.MoHopThoai(win, this);
 
             if (!daLuu) return;
 

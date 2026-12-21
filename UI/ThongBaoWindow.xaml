@@ -1,0 +1,123 @@
+﻿<Window x:Class="UI.ThongBaoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Thông báo" Width="440" MinWidth="360" MaxWidth="520" SizeToContent="Height"
+        ResizeMode="NoResize" WindowStyle="None" AllowsTransparency="True" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Background="Transparent"
+        FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Window.Resources>
+        <Style x:Key="IconBoxStyle" TargetType="Border">
+            <Setter Property="Width" Value="38"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Background" Value="#E9F2FF"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Window}}" Value="Warning">
+                    <Setter Property="Background" Value="#FEF3C7"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Window}}" Value="Error">
+                    <Setter Property="Background" Value="#FEE2E2"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="IconPathStyle" TargetType="Path">
+            <Setter Property="Stroke" Value="#0B509E"/>
+            <Setter Property="StrokeThickness" Value="2.2"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+            <Setter Property="Fill" Value="Transparent"/>
+            <Setter Property="Data" Value="M12,2 A10,10 0 1,1 11.99,2 Z M12,11 L12,16 M12,7.5 L12,7.6"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Window}}" Value="Warning">
+                    <Setter Property="Stroke" Value="#D97706"/>
+                    <Setter Property="Data" Value="M12,3 L22,20 L2,20 Z M12,9 L12,14 M12,17 L12,17.1"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Window}}" Value="Error">
+                    <Setter Property="Stroke" Value="#DC2626"/>
+                    <Setter Property="Data" Value="M12,2 A10,10 0 1,1 11.99,2 Z M8.5,8.5 L15.5,15.5 M15.5,8.5 L8.5,15.5"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Window}}" Value="Question">
+                    <Setter Property="Stroke" Value="#0B509E"/>
+                    <Setter Property="Data" Value="M12,2 A10,10 0 1,1 11.99,2 Z M9.2,9.2 C9.2,7.5 10.5,6.5 12,6.5 C13.6,6.5 14.8,7.5 14.8,9 C14.8,10.5 13.4,11.1 12.6,11.8 C12.2,12.2 12,12.6 12,13.4 M12,16.8 L12,16.9"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SubTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+            <Setter Property="Text" Value="Thông tin hệ thống"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Window}}" Value="Warning">
+                    <Setter Property="Text" Value="Vui lòng kiểm tra lại thông tin"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Window}}" Value="Error">
+                    <Setter Property="Text" Value="Đã xảy ra lỗi trong quá trình xử lý"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Window}}" Value="Question">
+                    <Setter Property="Text" Value="Xác nhận thao tác"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Border Margin="12" Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="12" Padding="20,18">
+        <Border.Effect>
+            <DropShadowEffect Color="#0F172A" BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.16"/>
+        </Border.Effect>
+
+        <StackPanel>
+            <Grid Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown" Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource IconBoxStyle}" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <Viewbox Margin="9">
+                        <Path Style="{StaticResource IconPathStyle}"/>
+                    </Viewbox>
+                </Border>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <TextBlock x:Name="tbTieuDe" Text="Thông báo" FontSize="15" FontWeight="SemiBold" Foreground="#0F172A" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Style="{StaticResource SubTitleStyle}"/>
+                </StackPanel>
+
+                <Button x:Name="btnDong" Grid.Column="2" Content="✕" Width="28" Height="28" Padding="0" VerticalAlignment="Top"
+                        Background="Transparent" BorderThickness="0" Foreground="#64748B" FontSize="13" Cursor="Hand"
+                        Click="BtnDong_Click" ToolTip="Đóng (Esc)"/>
+            </Grid>
+
+            <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,16">
+                <TextBlock x:Name="tbNoiDung" Foreground="#334155" FontSize="13.5" TextWrapping="Wrap" LineHeight="20"/>
+            </ScrollViewer>
+
+            <StackPanel x:Name="pnlChiTietContainer" Visibility="Collapsed" Margin="0,-6,0,16">
+                <DockPanel Margin="0,0,0,6">
+                    <TextBlock x:Name="tbToggleChiTiet" Text="Xem chi tiết lỗi" Foreground="#0B509E" FontSize="12" FontWeight="SemiBold"
+                               Cursor="Hand" TextDecorations="Underline" HorizontalAlignment="Left" MouseLeftButtonUp="TbToggleChiTiet_Click"/>
+                    <TextBlock x:Name="tbSaoChepLoi" Text="Sao chép lỗi" Foreground="#0B509E" FontSize="12" FontWeight="SemiBold"
+                               Cursor="Hand" TextDecorations="Underline" HorizontalAlignment="Right" MouseLeftButtonUp="TbSaoChepLoi_Click"/>
+                </DockPanel>
+                <Border x:Name="bdChiTiet" Visibility="Collapsed" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="2">
+                    <TextBox x:Name="txtChiTiet" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" MaxHeight="130"
+                             VerticalScrollBarVisibility="Auto" Background="Transparent" BorderThickness="0"
+                             Padding="8,6" FontFamily="Consolas" FontSize="11.5" Foreground="#334155"/>
+                </Border>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="btnPhu2" Content="Hủy" MinWidth="84" Height="34" Margin="0,0,8,0" Visibility="Collapsed" Style="{StaticResource CustomFlatButtonMenu}" Click="BtnPhu2_Click"/>
+                <Button x:Name="btnPhu1" Content="Không" MinWidth="84" Height="34" Margin="0,0,8,0" Visibility="Collapsed" Style="{StaticResource CustomFlatButtonMenu}" Click="BtnPhu1_Click"/>
+                <Button x:Name="btnChinh" Content="Đồng ý" MinWidth="92" Height="34" Style="{StaticResource CustomFlatButtonPrimary}" Click="BtnChinh_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

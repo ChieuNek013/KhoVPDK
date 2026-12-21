@@ -122,8 +122,7 @@ namespace UI
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show("Không tải được dữ liệu:\n" + ex.Message, "Lỗi",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                ThongBao.BaoLoi("Không tải được dữ liệu.", ex, Window.GetWindow(this));
             }
         }
 

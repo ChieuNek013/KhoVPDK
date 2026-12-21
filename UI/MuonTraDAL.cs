@@ -157,57 +157,23 @@ namespace UI
         public static async Task<(int SoDangMuon, int SoDaTraThangNay)> LayThongKeAsync(CancellationToken ct = default)
         {
             using (SqlConnection conn = DbConnectionProvider.GetConnection())
+            using (SqlCommand cmd = new SqlCommand("dbo.sp_MuonTra_ThongKe", conn)
+            {
+                CommandType = CommandType.StoredProcedure,
+                CommandTimeout = 30
+            })
             {
                 await conn.OpenAsync(ct).ConfigureAwait(false);
-                try
+                using (SqlDataReader rd = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false))
                 {
-                    using (SqlCommand cmd = new SqlCommand("dbo.sp_MuonTra_ThongKe", conn)
+                    if (await rd.ReadAsync(ct).ConfigureAwait(false))
                     {
-                        CommandType = CommandType.StoredProcedure,
-                        CommandTimeout = 30
-                    })
-                    using (SqlDataReader rd = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false))
-                    {
-                        if (await rd.ReadAsync(ct).ConfigureAwait(false))
-                        {
-                            return (
-                                rd.IsDBNull(0) ? 0 : rd.GetInt32(0),
-                                rd.IsDBNull(1) ? 0 : rd.GetInt32(1)
-                            );
-                        }
-                        return (0, 0);
+                        return (
+                            rd.IsDBNull(0) ? 0 : rd.GetInt32(0),
+                            rd.IsDBNull(1) ? 0 : rd.GetInt32(1)
+                        );
                     }
-                }
-                catch (SqlException ex) when (ex.Number == 2812)
-                {
-                    const string sqlFallback = @"
-                        DECLARE @dauThang DATETIME = DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()), 0);
-                        DECLARE @thangSau DATETIME = DATEADD(MONTH, 1, @dauThang);
-                        SELECT
-                            ISNULL(SUM(CASE
-                                WHEN NgayMuon IS NOT NULL AND LTRIM(RTRIM(ISNULL(NguoiMuon, N''))) <> N''
-                                     AND (NgayTra IS NULL OR LTRIM(RTRIM(ISNULL(NguoiTra, N''))) = N'')
-                                THEN 1 ELSE 0 END), 0),
-                            ISNULL(SUM(CASE
-                                WHEN NgayMuon IS NOT NULL AND LTRIM(RTRIM(ISNULL(NguoiMuon, N''))) <> N''
-                                     AND NgayTra >= @dauThang AND NgayTra < @thangSau
-                                     AND LTRIM(RTRIM(ISNULL(NguoiTra, N''))) <> N''
-                                THEN 1 ELSE 0 END), 0)
-                        FROM dbo.TBLMuonTra
-                        WHERE IsDelete = 0;";
-
-                    using (SqlCommand cmd = new SqlCommand(sqlFallback, conn) { CommandTimeout = 30 })
-                    using (SqlDataReader rd = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false))
-                    {
-                        if (await rd.ReadAsync(ct).ConfigureAwait(false))
-                        {
-                            return (
-                                rd.IsDBNull(0) ? 0 : rd.GetInt32(0),
-                                rd.IsDBNull(1) ? 0 : rd.GetInt32(1)
-                            );
-                        }
-                        return (0, 0);
-                    }
+                    return (0, 0);
                 }
             }
         }

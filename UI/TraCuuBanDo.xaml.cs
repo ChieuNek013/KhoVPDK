@@ -44,6 +44,32 @@ namespace UI
 
         private const string GoiY = "Nhập thông tin rồi bấm Tìm kiếm, hoặc chọn một mục ở khung Lọc nhanh.";
 
+        private enum CheDoHienThi { CoBan = 0, TyLe = 1, TatCa = 2 }
+        private CheDoHienThi _cheDoHienThi = CheDoHienThi.CoBan;
+
+        private static readonly HashSet<string> CotTyLe = new HashSet<string>
+        {
+            "Tỷ lệ 500", "Tỷ lệ 1000", "Tỷ lệ 2000", "Tỷ lệ 5000", "Tỷ lệ 10000"
+        };
+
+        private static readonly HashSet<string> CotKhoBanDo = new HashSet<string>
+        {
+            "Tổng số tờ BĐ", "Thuộc đĩa số", "Kho", "Ngăn", "Kệ"
+        };
+
+        private static readonly HashSet<string> CotNhanDienBanDo = new HashSet<string>
+        {
+            "STT", "Mã Hồ Sơ", "Tập BĐ số", "Nội dung", "Tổng số tờ BĐ", "Xem"
+        };
+
+        private static readonly HashSet<string> CotToiGian = new HashSet<string>
+        {
+            "STT", "Mã Hồ Sơ", "Tập BĐ số", "Nội dung", "Tổng số tờ BĐ", "Kho", "Ngăn", "Kệ", "Xem"
+        };
+
+        private readonly Dictionary<string, System.Windows.Controls.CheckBox> _chkCotTheoTen = new Dictionary<string, System.Windows.Controls.CheckBox>();
+        private bool _dangDongBoChonCot;
+
         #endregion
 
         #region Khởi tạo
@@ -83,6 +109,9 @@ namespace UI
             if (_daNap) return;
             _daNap = true;
 
+            KhoiTaoMenuChonCot();
+            ApDungCheDoHienThi();
+            ApDungXuongDong();
             CapNhatPhanTrang(isClear: true);
             DatTrangThai(GoiY);
 
@@ -105,7 +134,7 @@ namespace UI
             var tLoai = Db.GetNamesAsync("sp_HoSoBanDo_LayTenLoaiHS");
             var tNhom = Db.GetNamesAsync("sp_HoSoBanDo_LayTenLinhVuc");
 
-            var tKho = Db.GetLookupAsync("sp_Kho_LayLookup");
+            var tKho = Db.GetLookupTheoDonViAsync("sp_Kho_LayLookup");
 
             await Task.WhenAll(tTyLe, tLoai, tNhom, tKho);
 
@@ -237,6 +266,8 @@ namespace UI
 
             XoaCombo(cboKho);
 
+            DatCheDoHienThi(CheDoHienThi.CoBan);
+
             XoaLuoi();
             DatTrangThai(GoiY);
             await NapSoLuongLocNhanhAsync(boQuaCache: true);
@@ -331,11 +362,221 @@ namespace UI
 
         private void DgPerson_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
+            DependencyObject? d = e.OriginalSource as DependencyObject;
+            while (d != null && !(d is DataGridRow))
+            {
+                if (d is System.Windows.Controls.Primitives.ScrollBar) return;
+                if (d is System.Windows.Controls.Primitives.DataGridColumnHeader) return;
+                d = LayCha(d);
+            }
+
+            if (d == null) return;
+
             ChonNhieuDongHelper.XuLyShiftClickDong<HoSoBanDo>(
                 dgPerson, e, ref _viTriMocChon,
                 r => r.IsSelected,
                 (r, v) => r.IsSelected = v);
         }
+
+        #region Tùy chỉnh hiển thị cột & Xuống dòng
+
+        private void DatCheDoHienThi(CheDoHienThi mode)
+        {
+            _cheDoHienThi = mode;
+            ApDungCheDoHienThi();
+        }
+
+        private void ApDungCheDoHienThi()
+        {
+            if (dgPerson == null || dgPerson.Columns.Count == 0) return;
+
+            CheDoHienThi mode = _cheDoHienThi;
+            foreach (DataGridColumn col in dgPerson.Columns)
+            {
+                string? header = col.Header as string;
+                if (header == null) { col.Visibility = Visibility.Visible; continue; }
+
+                bool laTyLe = CotTyLe.Contains(header);
+                bool hien;
+                switch (mode)
+                {
+                    case CheDoHienThi.TyLe:
+                        hien = laTyLe || CotNhanDienBanDo.Contains(header);
+                        break;
+                    case CheDoHienThi.CoBan:
+                        hien = !laTyLe;
+                        break;
+                    default:
+                        hien = true;
+                        break;
+                }
+                col.Visibility = hien ? Visibility.Visible : Visibility.Collapsed;
+            }
+
+            DongBoTrangThaiMenuChonCot();
+        }
+
+        private void KhoiTaoMenuChonCot()
+        {
+            if (dgPerson == null || pnlCotHoSo == null || pnlCotTyLeKho == null) return;
+            if (_chkCotTheoTen.Count > 0) return;
+
+            var chkStyle = TryFindResource("CustomFlatCheckBox") as Style;
+
+            foreach (DataGridColumn col in dgPerson.Columns)
+            {
+                string? header = col.Header as string;
+                if (string.IsNullOrWhiteSpace(header)) continue;
+
+                var chk = new System.Windows.Controls.CheckBox
+                {
+                    Content = header,
+                    IsChecked = col.Visibility == Visibility.Visible,
+                    Margin = new Thickness(0, 0, 0, 5),
+                    FontSize = 12.5,
+                    Tag = col
+                };
+                if (chkStyle != null) chk.Style = chkStyle;
+
+                chk.Checked += ChkCot_Changed;
+                chk.Unchecked += ChkCot_Changed;
+
+                bool nhomPhai = CotTyLe.Contains(header) || CotKhoBanDo.Contains(header);
+                (nhomPhai ? pnlCotTyLeKho : pnlCotHoSo).Children.Add(chk);
+                _chkCotTheoTen[header] = chk;
+            }
+
+            CapNhatDemCotChon();
+        }
+
+        private void DongBoTrangThaiMenuChonCot()
+        {
+            if (_chkCotTheoTen.Count == 0) return;
+
+            _dangDongBoChonCot = true;
+            try
+            {
+                foreach (var kv in _chkCotTheoTen)
+                {
+                    if (kv.Value.Tag is DataGridColumn col)
+                        kv.Value.IsChecked = col.Visibility == Visibility.Visible;
+                }
+            }
+            finally
+            {
+                _dangDongBoChonCot = false;
+            }
+
+            CapNhatDemCotChon();
+        }
+
+        private void CapNhatDemCotChon()
+        {
+            if (_chkCotTheoTen.Count == 0) return;
+
+            int tong = _chkCotTheoTen.Count;
+            int dangHien = 0;
+            foreach (var kv in _chkCotTheoTen)
+            {
+                if (kv.Value.Tag is DataGridColumn col && col.Visibility == Visibility.Visible)
+                    dangHien++;
+            }
+
+            if (btnChonCot != null)
+                btnChonCot.Content = $"☷ Hiển thị cột ({dangHien}/{tong}) ▾";
+            if (tbDemCotChon != null)
+                tbDemCotChon.Text = $"{dangHien} / {tong} cột";
+        }
+
+        private void BtnChonCot_Click(object sender, RoutedEventArgs e)
+        {
+            if (popChonCot == null) return;
+            KhoiTaoMenuChonCot();
+            DongBoTrangThaiMenuChonCot();
+            popChonCot.IsOpen = !popChonCot.IsOpen;
+        }
+
+        private void ChkCot_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_dangDongBoChonCot) return;
+            if (sender is not System.Windows.Controls.CheckBox chk || chk.Tag is not DataGridColumn col) return;
+
+            bool muonHien = chk.IsChecked == true;
+            if (!muonHien)
+            {
+                int soCotDangHien = 0;
+                foreach (var kv in _chkCotTheoTen)
+                {
+                    if (kv.Value.Tag is DataGridColumn c && c.Visibility == Visibility.Visible)
+                        soCotDangHien++;
+                }
+
+                if (soCotDangHien <= 1)
+                {
+                    _dangDongBoChonCot = true;
+                    chk.IsChecked = true;
+                    _dangDongBoChonCot = false;
+                    return;
+                }
+            }
+
+            col.Visibility = muonHien ? Visibility.Visible : Visibility.Collapsed;
+            CapNhatDemCotChon();
+        }
+
+        private void BtnCotCoBan_Click(object sender, RoutedEventArgs e)
+        {
+            DatCheDoHienThi(CheDoHienThi.CoBan);
+        }
+
+        private void BtnCotTyLe_Click(object sender, RoutedEventArgs e)
+        {
+            DatCheDoHienThi(CheDoHienThi.TyLe);
+        }
+
+        private void BtnCotTatCa_Click(object sender, RoutedEventArgs e)
+        {
+            DatCheDoHienThi(CheDoHienThi.TatCa);
+        }
+
+        private void BtnCotToiGian_Click(object sender, RoutedEventArgs e)
+        {
+            if (dgPerson == null) return;
+            foreach (DataGridColumn col in dgPerson.Columns)
+            {
+                string? header = col.Header as string;
+                if (header == null) { col.Visibility = Visibility.Visible; continue; }
+                col.Visibility = CotToiGian.Contains(header) ? Visibility.Visible : Visibility.Collapsed;
+            }
+            DongBoTrangThaiMenuChonCot();
+        }
+
+        private void ChkXuongDong_Changed(object sender, RoutedEventArgs e)
+        {
+            ApDungXuongDong();
+        }
+
+        private void ApDungXuongDong()
+        {
+            if (dgPerson == null) return;
+
+            bool xuongDong = chkXuongDong?.IsChecked == true;
+            var styleKey = xuongDong ? "CellWrapTextStyle" : "CellSingleLineTextStyle";
+            var cellStyle = TryFindResource(styleKey) as Style;
+            if (cellStyle == null) return;
+
+            foreach (DataGridColumn col in dgPerson.Columns)
+            {
+                if (col is DataGridTextColumn textCol)
+                    textCol.ElementStyle = cellStyle;
+            }
+
+            dgPerson.RowHeight = xuongDong ? double.NaN : 34;
+            if (dgPerson.ItemsSource != null)
+                dgPerson.Items.Refresh();
+        }
+
+        #endregion
 
         private void CapNhatChonTatCa()
         {
@@ -369,8 +610,7 @@ namespace UI
         {
             if (_tongSo == 0)
             {
-                System.Windows.MessageBox.Show("Chưa có danh sách để xuất. Hãy tìm kiếm trước.", "Thông báo",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
+                ThongBao.ThongTin("Chưa có danh sách để xuất. Hãy tìm kiếm trước.", "Thông báo", System.Windows.Window.GetWindow(this));
                 return;
             }
 
@@ -378,8 +618,8 @@ namespace UI
             int expected = onlySelected ? _idDaChon.Count : _tongSo;
             if (expected > 1000000)
             {
-                System.Windows.MessageBox.Show("Quá nhiều dòng để xuất (tối đa khoảng 1.000.000). Hãy lọc thêm rồi xuất lại.",
-                    "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ThongBao.CanhBao("Quá nhiều dòng để xuất (tối đa khoảng 1.000.000). Hãy lọc thêm rồi xuất lại.",
+                    "Thông báo", System.Windows.Window.GetWindow(this));
                 return;
             }
 
@@ -399,10 +639,11 @@ namespace UI
 
                 var headers = new[]
                 {
-                    "STT", "Tập BĐ số", "Nội dung", "Loại hồ sơ", "Nhóm hồ sơ", "Đơn vị hành chính cũ", "Đơn vị hành chính mới",
-                    "Tổng số tờ BĐ", "Ngày đo vẽ", "Ngày phê duyệt", "Thuộc đĩa số", "Kho", "Ngăn", "Kệ", "Ghi chú"
+                    "STT", "Mã hồ sơ", "Tập BĐ số", "Nội dung", "Loại hồ sơ", "Nhóm hồ sơ", "Đơn vị hành chính cũ", "Đơn vị hành chính mới",
+                    "Tổng số tờ BĐ", "Tỷ lệ 500", "Tỷ lệ 1000", "Tỷ lệ 2000", "Tỷ lệ 5000", "Tỷ lệ 10000",
+                    "Ngày đo vẽ", "Ngày phê duyệt", "Thuộc đĩa số", "Kho", "Ngăn", "Kệ", "Ghi chú"
                 };
-                var widths = new double[] { 7, 14, 45, 24, 22, 30, 30, 14, 14, 16, 16, 10, 10, 10, 30 };
+                var widths = new double[] { 7, 22, 14, 45, 24, 22, 30, 30, 14, 11, 11, 11, 11, 11, 14, 16, 16, 10, 10, 10, 30 };
 
                 string path = dlg.FileName;
                 int exportedCount = await XlsxWriter.SaveStreamingAsync(
@@ -416,18 +657,18 @@ namespace UI
                         {
                             writeRow(new[]
                             {
-                                h.Stt.ToString(), h.TapBDSo, h.NoiDung, h.LoaiHoSo, h.NhomHoSo, h.DonViCu, h.DonViMoi,
-                                h.TongSoToBD, h.NgayDoVe, h.NgayPheDuyet, h.DiaSo, h.Kho, h.Ngan, h.Ke, h.GhiChu
+                                h.Stt.ToString(), h.MaHoSo, h.TapBDSo, h.NoiDung, h.LoaiHoSo, h.NhomHoSo, h.DonViCu, h.DonViMoi,
+                                h.TongSoToBD, h.TyLe500, h.TyLe1000, h.TyLe2000, h.TyLe5000, h.TyLe10000,
+                                h.NgayDoVe, h.NgayPheDuyet, h.DiaSo, h.Kho, h.Ngan, h.Ke, h.GhiChu
                             });
                         }, ct).ConfigureAwait(false);
                     });
 
                 NguoiDungService.GhiNhatKyNen("Tra cứu bản đồ", "Xuất Excel", "TBLHoSoBanDo", null, $"Xuất {exportedCount} hồ sơ bản đồ ra Excel");
 
-                MessageBoxResult ask = System.Windows.MessageBox.Show(
+                if (ThongBao.XacNhan(
                     "Đã xuất " + exportedCount.ToString("N0") + " hồ sơ.\n\nMở file ngay?", "Xuất Excel",
-                    MessageBoxButton.YesNo, MessageBoxImage.Information);
-                if (ask == MessageBoxResult.Yes)
+                    MessageBoxImage.Information, System.Windows.Window.GetWindow(this)))
                 {
                     System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
                 }
@@ -658,21 +899,11 @@ namespace UI
                 Width = 1200,
                 Height = 800,
                 MinWidth = 900,
-                MinHeight = 600
+                MinHeight = 600,
+                ShowInTaskbar = false
             };
 
-            var owner = System.Windows.Window.GetWindow(this);
-            if (owner != null)
-            {
-                win.Owner = owner;
-                win.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            }
-            else
-            {
-                win.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            }
-
-            win.ShowDialog();
+            CuaSoHelper.MoHopThoai(win, this);
 
             if (view.HasChanges)
             {
@@ -831,7 +1062,7 @@ namespace UI
             }
             else
             {
-                System.Windows.MessageBox.Show($"Vui lòng nhập từ 1 đến {_tongTrang}!");
+                ThongBao.CanhBao($"Vui lòng nhập từ 1 đến {_tongTrang}!", "Thông báo", System.Windows.Window.GetWindow(this));
                 txtPageNumber.Text = _trang.ToString();
             }
         }

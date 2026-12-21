@@ -5,95 +5,63 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:UI"
         mc:Ignorable="d"
-       Height="auto" Width="auto" Background="#F8FAFC">
+        Height="auto" Width="auto" Background="#F8FAFC">
 
     <UserControl.Resources>
-        <!-- Colors -->
         <SolidColorBrush x:Key="BlueColor" Color="#1677FF"/>
         <SolidColorBrush x:Key="TextDarkColor" Color="#1F2937"/>
         <SolidColorBrush x:Key="TextMutedColor" Color="#6B7280"/>
-        <SolidColorBrush x:Key="TabsBgColor" Color="#F4F5F7"/>
+        <SolidColorBrush x:Key="TabsBgColor" Color="#EEF2F6"/>
         <SolidColorBrush x:Key="DividerColor" Color="#E5E7EB"/>
-        <SolidColorBrush x:Key="TabHoverColor" Color="#E5E7EB"/>
     </UserControl.Resources>
 
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <!-- Header & Tabs -->
             <RowDefinition Height="*"/>
-            <!-- Vùng hiển thị nội dung Form -->
         </Grid.RowDefinitions>
 
-        <!-- PHẦN HEADER & TABS -->
-        <Grid Grid.Row="0">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="White" BorderBrush="{StaticResource DividerColor}"
+                BorderThickness="0,0,0,1" Padding="14,7">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-            <!-- Tiêu đề mã hồ sơ -->
-            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="24,20,24,12">
-                <Path Stroke="{StaticResource BlueColor}" StrokeThickness="1.5" Width="20" Height="20" Margin="0,0,10,0" Stretch="Uniform"
-                      Data="M 14,2 H 6 a 2,2 0 0 0 -2,2 v 16 a 2,2 0 0 0 2,2 h 12 a 2,2 0 0 0 2,-2 V 8 z M 14,2 L 14,8 L 20,8 M 16,13 L 8,13 M 16,17 L 8,17 M 10,9 L 8,9"/>
-                <TextBlock Text="Chi tiết hồ sơ" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextDarkColor}" VerticalAlignment="Center"/>
-            </StackPanel> 
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Path Stroke="{StaticResource BlueColor}" StrokeThickness="1.6" Width="18" Height="18" Margin="0,0,8,0" Stretch="Uniform"
+                          Data="M 14,2 H 6 a 2,2 0 0 0 -2,2 v 16 a 2,2 0 0 0 2,2 h 12 a 2,2 0 0 0 2,-2 V 8 z M 14,2 L 14,8 L 20,8 M 16,13 L 8,13 M 16,17 L 8,17 M 10,9 L 8,9"/>
+                    <TextBlock Text="Chi tiết hồ sơ" FontSize="15.5" FontWeight="Bold" Foreground="{StaticResource TextDarkColor}" VerticalAlignment="Center"/>
+                </StackPanel>
 
+                <Border Grid.Column="2" Background="{StaticResource TabsBgColor}" CornerRadius="7" Padding="3" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource CustomFlatButtonMenu}" Click="OpenRecordDetails__Click" Height="30" Padding="12,0">
+                            <TextBlock Text="Thông tin hồ sơ" VerticalAlignment="Center" FontSize="12.5" FontWeight="Medium"/>
+                        </Button>
 
-            <Rectangle Grid.Row="1" Fill="{StaticResource DividerColor}" Height="1" Margin="24,0,24,0"/>
+                        <Button Style="{StaticResource CustomFlatButtonMenu}" Click="OpenDanhMucHS_Click" Margin="4,0,0,0" Height="30" Padding="12,0">
+                            <TextBlock Text="Mục lục" VerticalAlignment="Center" FontSize="12.5" FontWeight="Medium"/>
+                        </Button>
 
+                        <Button Style="{StaticResource CustomFlatButtonMenu}" Margin="4,0,0,0" Height="30" Padding="12,0">
+                            <TextBlock x:Name="tbNhatKy" Text="Nhật ký mượn trả" VerticalAlignment="Center" FontSize="12.5" FontWeight="Medium"/>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
 
-            <Border Grid.Row="2" Background="{StaticResource TabsBgColor}" CornerRadius="8" Padding="4" Margin="24,16,24,16" HorizontalAlignment="Left" MinWidth="500">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <Button Grid.Column="0" Style="{StaticResource CustomFlatButtonMenu}" Height="40" Width="120" Click="OpenRecordDetails__Click">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <TextBlock Text="Thông tin Hồ Sơ" Margin="8,4,8,4" VerticalAlignment="Center" FontWeight="Medium"/>
-                        </StackPanel>
-                    </Button>
-
-                    <Button Grid.Column="1" Style="{StaticResource CustomFlatButtonMenu}"  Margin="10,0,0,0"  Height="40" Width="120" Click="OpenDanhMucHS_Click">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <TextBlock Text="Mục lục (0)" Margin="8,4,8,4" VerticalAlignment="Center" FontWeight="Medium"/>
-                        </StackPanel>
-                    </Button>
-
-                    <Button Grid.Column="2" Style="{StaticResource CustomFlatButtonMenu}" Margin="10,0,0,0"  >
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <TextBlock Text="Nhật ký mượn trả (0)" Margin="8,4,8,4" VerticalAlignment="Center" FontWeight="Medium"/>
-                        </StackPanel>
-                    </Button>
-                </Grid>
-            </Border>
-        </Grid>
-
-        <!--  -->
-        <Grid Grid.Row="1" Margin="24,0,24,24">
-
-            <Border Background="White" CornerRadius="10">
-                <Border.Effect>
-                    <DropShadowEffect Color="#94A3B8" BlurRadius="12" ShadowDepth="2" Opacity="0.15" Direction="270"/>
-                </Border.Effect>
-            </Border>
-
-            <Border Background="White" CornerRadius="10" BorderThickness="1" BorderBrush="#E2E8F0"   SnapsToDevicePixels="True" UseLayoutRounding="True">
-
-                <ScrollViewer x:Name="MainScrollViewer"   VerticalScrollBarVisibility="Auto"     HorizontalScrollBarVisibility="Disabled" PanningMode="Both">
-
-                    <ContentControl x:Name="MainContentArea" Padding="24,24,24,40">
-
-
-
-                    </ContentControl>
+        <Grid Grid.Row="1" Margin="8,8,8,8">
+            <Border Background="White" CornerRadius="8" BorderThickness="1" BorderBrush="#E2E8F0"
+                    SnapsToDevicePixels="True" UseLayoutRounding="True">
+                <ScrollViewer x:Name="MainScrollViewer" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled" PanningMode="Both">
+                    <ContentControl x:Name="MainContentArea" Padding="0"/>
                 </ScrollViewer>
             </Border>
         </Grid>
-
     </Grid>
 </UserControl>

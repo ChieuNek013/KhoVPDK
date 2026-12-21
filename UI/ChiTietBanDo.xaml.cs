@@ -50,8 +50,7 @@ namespace UI
                 BanDoDetail d = await FetchAsync(idHoSoBD);
                 if (d == null)
                 {
-                    System.Windows.MessageBox.Show("Không tìm thấy hồ sơ bản đồ (có thể đã bị xóa).", "Thông báo",
-                        MessageBoxButton.OK, MessageBoxImage.Information);
+                    ThongBao.ThongTin("Không tìm thấy hồ sơ bản đồ (có thể đã bị xóa).", "Thông báo", Window.GetWindow(this));
                     return;
                 }
 
@@ -63,8 +62,7 @@ namespace UI
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show("Không tải được chi tiết hồ sơ bản đồ:\n" + ex.Message, "Lỗi",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                ThongBao.BaoLoi("Không tải được chi tiết hồ sơ bản đồ.", ex, Window.GetWindow(this));
             }
             finally
             {
@@ -178,8 +176,8 @@ namespace UI
         {
             if (_detail == null) return;
 
-            var w = new ChinhSuaHSBanDo(_idHoSoBD) { Owner = Window.GetWindow(this) };
-            if (w.ShowDialog() == true)
+            var w = new ChinhSuaHSBanDo(_idHoSoBD);
+            if (CuaSoHelper.MoHopThoai(w, this) == true)
             {
                 HasChanges = true;
                 await LoadAsync(_idHoSoBD);

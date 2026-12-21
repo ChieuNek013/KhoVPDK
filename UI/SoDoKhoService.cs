@@ -299,9 +299,10 @@ namespace UI
 
         public async Task<List<KhoSoDoItem>> LayDanhSachKhoAsync(string? idDonVi, int? idLinhVuc, string? trangThai, CancellationToken ct = default)
         {
+            string? idDonViLoc = PhamViDonVi.LayIdDonViLoc(idDonVi);
             var ds = await DocDanhSachAsync(TenSp.LayDanhSachKho, cmd =>
             {
-                cmd.Parameters.Add("@idDonVi", SqlDbType.VarChar, 5).Value = ChuHoacNull(idDonVi);
+                cmd.Parameters.Add("@idDonVi", SqlDbType.VarChar, 5).Value = ChuHoacNull(idDonViLoc);
                 cmd.Parameters.Add("@idLinhVuc", SqlDbType.Int).Value = SoHoacNull(idLinhVuc);
             }, rd =>
             {
@@ -422,9 +423,10 @@ namespace UI
 
         public Task<List<BangHopItem>> LayBangHopAsync(string? idDonVi, int? idLinhVuc, CancellationToken ct = default)
         {
+            string? idDonViLoc = PhamViDonVi.LayIdDonViLoc(idDonVi);
             return DocDanhSachAsync(TenSp.LayBangHop, cmd =>
             {
-                cmd.Parameters.Add("@idDonVi", SqlDbType.VarChar, 5).Value = ChuHoacNull(idDonVi);
+                cmd.Parameters.Add("@idDonVi", SqlDbType.VarChar, 5).Value = ChuHoacNull(idDonViLoc);
                 cmd.Parameters.Add("@idLinhVuc", SqlDbType.Int).Value = SoHoacNull(idLinhVuc);
             }, rd => new BangHopItem
             {
@@ -458,7 +460,7 @@ namespace UI
                     cmd.Parameters.Add("@idDonVi", SqlDbType.VarChar, 5).Value = dv;
                     kq = await cmd.ExecuteNonQueryAsync();
                 }
-                await GhiNhatKyTrongGiaoDichAsync(conn, tran, "Sơ đồ kho", "Thêm kho", "TBLKho", ten, $"Thêm kho \"{ten}\" (đơn vị {dv})"); 
+                await GhiNhatKyTrongGiaoDichAsync(conn, tran, "Sơ đồ kho", "Thêm kho", "TBLKho", ten, $"Thêm kho \"{ten}\" (đơn vị {dv})");
                 return kq;
             });
         }
@@ -680,8 +682,8 @@ namespace UI
                     tong++;
                 }
                 string dsMa = string.Join(",", ids);
-                await GhiNhatKyTrongGiaoDichAsync( conn, tran,  "Sơ đồ kho","Chuyển hộp",  "TBLHop", dsMa.Length > 100 ? dsMa.Substring(0, 100) : dsMa, 
-                    $"Chuyển {ids.Count} hộp ({dsMa}) sang ngăn #{idNganDich} (đơn vị {idDonViDich ?? "theo kho đích"})");  
+                await GhiNhatKyTrongGiaoDichAsync(conn, tran, "Sơ đồ kho", "Chuyển hộp", "TBLHop", dsMa.Length > 100 ? dsMa.Substring(0, 100) : dsMa,
+                    $"Chuyển {ids.Count} hộp ({dsMa}) sang ngăn #{idNganDich} (đơn vị {idDonViDich ?? "theo kho đích"})");
                 return tong;
             });
         }

@@ -33,14 +33,40 @@ namespace UI
         private const byte MaKhoA1 = 4;
         private const byte MaKhoA0 = 5;
 
+        private const string FormatPdf = "Application/PDF";
+        private const string FormatDgn = "Application/DGN";
+        private const string ThuMucMacDinh = "QLKHO_VPDK";
+        private static bool? _hoTroGiuFileCu;
+        private static bool? _hoTroGiuFileCuBD;
+
         private static class TenSp
         {
             public const string Them = "sp_HoSoFile_Them";
             public const string Xoa = "sp_HoSoFile_Xoa";
             public const string ThemFileBD = "sp_HoSoFileBD_Them";
             public const string XoaFileBD = "sp_HoSoFileBD_Xoa";
+            public const string LayThongTinLuuPdf = "sp_HoSoFile_LayThongTinLuu";
+            public const string LayThongTinLuuDgn = "sp_HoSoFileBD_LayThongTinLuu";
             public const string LuuSoLuongKhoGiay = "sp_SoLuongKhoGiay_Luu";
             public const string LaySoLuongKhoGiay = "sp_SoLuongKhoGiay_LayTheoFile";
+            public const string LayTheoHoSo = "sp_HoSoFile_LayTheoHoSo";
+            public const string LayTheoChiTiet = "sp_HoSoFile_LayTheoChiTiet";
+            public const string LayFileBDTheoHoSo = "sp_HoSoFileBD_LayTheoHoSo";
+        }
+
+        private sealed class ThongTinLuuPdf
+        {
+            public string ThuMucDonVi { get; set; } = ThuMucMacDinh;
+            public string SoHoSo { get; set; } = string.Empty;
+            public DateTime? NgayTao { get; set; }
+            public int Stt { get; set; } = 1;
+        }
+
+        private sealed class ThongTinLuuDgn
+        {
+            public string ThuMucDonVi { get; set; } = ThuMucMacDinh;
+            public string TapBDSo { get; set; } = string.Empty;
+            public DateTime? NgayTao { get; set; }
         }
 
         public static string DuongDanDayDu(string location)
@@ -54,13 +80,187 @@ namespace UI
 
             string goc = Path.GetFullPath(thuMucGoc)
                 .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            string tuongDoi = location.Trim().TrimStart('\\', '/');
+            string tuongDoi = location.Trim().TrimStart('\\', '/')
+                .Replace('/', Path.DirectorySeparatorChar)
+                .Replace('\\', Path.DirectorySeparatorChar);
             string full = Path.GetFullPath(Path.Combine(goc, tuongDoi));
 
             if (!full.StartsWith(goc + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Đường dẫn file không hợp lệ.");
 
             return full;
+        }
+
+        private static string LamSachTenDuongDan(string? giaTri, string macDinh)
+        {
+            if (string.IsNullOrWhiteSpace(giaTri))
+                return macDinh;
+
+            char[] kyTuCam = Path.GetInvalidFileNameChars();
+            var sb = new System.Text.StringBuilder(giaTri.Length);
+            bool vuaThemGach = false;
+            foreach (char c in giaTri.Trim())
+            {
+                bool cam = char.IsWhiteSpace(c) || c == '/' || c == '\\' || Array.IndexOf(kyTuCam, c) >= 0;
+                if (cam)
+                {
+                    if (!vuaThemGach && sb.Length > 0)
+                    {
+                        sb.Append('_');
+                        vuaThemGach = true;
+                    }
+                }
+                else
+                {
+                    sb.Append(c);
+                    vuaThemGach = false;
+                }
+            }
+
+            string kq = sb.ToString().Trim('_', '.');
+            while (kq.Contains(".."))
+                kq = kq.Replace("..", "_");
+
+            return string.IsNullOrWhiteSpace(kq) ? macDinh : kq;
+        }
+
+        private static string LamSachTenFile(string? tenFile, string duoiBatBuoc, string macDinh)
+        {
+            string tenKhongDuoi = string.IsNullOrWhiteSpace(tenFile)
+                ? string.Empty
+                : Path.GetFileNameWithoutExtension(tenFile);
+            string sach = LamSachTenDuongDan(tenKhongDuoi, string.Empty);
+            if (string.IsNullOrWhiteSpace(sach))
+                return macDinh;
+
+            string ketQua = sach + duoiBatBuoc;
+            if (ketQua.Length > 255)
+            {
+                int toiDa = Math.Max(1, 255 - duoiBatBuoc.Length);
+                ketQua = sach.Substring(0, Math.Min(sach.Length, toiDa)) + duoiBatBuoc;
+            }
+            return ketQua;
+        }
+
+        private static string ChuanHoaThuMucDonVi(string? thuMuc, string? idDonVi)
+        {
+            if (!string.IsNullOrWhiteSpace(thuMuc))
+                return LamSachTenDuongDan(thuMuc, ThuMucMacDinh);
+
+            string? maDonVi = !string.IsNullOrWhiteSpace(idDonVi) ? idDonVi : PhienDangNhap.IdDonVi;
+            if (string.IsNullOrWhiteSpace(maDonVi))
+                return ThuMucMacDinh;
+
+            string maSach = LamSachTenDuongDan(maDonVi.Trim().ToUpperInvariant(), string.Empty);
+            if (string.IsNullOrWhiteSpace(maSach) || string.Equals(maSach, "VPT", StringComparison.OrdinalIgnoreCase))
+                return ThuMucMacDinh;
+
+            return ThuMucMacDinh + maSach;
+        }
+
+        private static async Task<ThongTinLuuPdf> LayThongTinLuuPdfAsync(
+            int idHoSo,
+            int? idChiTiet,
+            CancellationToken ct)
+        {
+            var kq = new ThongTinLuuPdf
+            {
+                ThuMucDonVi = ChuanHoaThuMucDonVi(null, null),
+                SoHoSo = idHoSo.ToString(CultureInfo.InvariantCulture),
+                NgayTao = DateTime.Now,
+                Stt = 1
+            };
+
+            try
+            {
+                using (var conn = DbConnectionProvider.GetConnection())
+                {
+                    await conn.OpenAsync(ct).ConfigureAwait(false);
+                    using (var cmd = new SqlCommand(TenSp.LayThongTinLuuPdf, conn)
+                    {
+                        CommandType = CommandType.StoredProcedure,
+                        CommandTimeout = 30
+                    })
+                    {
+                        cmd.Parameters.Add("@idHoSo", SqlDbType.Int).Value = idHoSo;
+                        cmd.Parameters.Add("@idChiTiet", SqlDbType.Int).Value = idChiTiet.HasValue ? (object)idChiTiet.Value : DBNull.Value;
+
+                        using (var rd = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false))
+                        {
+                            if (await rd.ReadAsync(ct).ConfigureAwait(false))
+                            {
+                                string? idDonVi = rd["IdDonVi"] == DBNull.Value ? null : rd["IdDonVi"].ToString();
+                                string? thuMuc = rd["ThuMucChuaFile"] == DBNull.Value ? null : rd["ThuMucChuaFile"].ToString();
+                                string? soHoSo = rd["SoHoSo"] == DBNull.Value ? null : rd["SoHoSo"].ToString();
+                                DateTime? ngayTao = rd["NgayTao"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(rd["NgayTao"], CultureInfo.InvariantCulture);
+                                int stt = rd["Stt"] == DBNull.Value ? 1 : Convert.ToInt32(rd["Stt"], CultureInfo.InvariantCulture);
+
+                                kq.ThuMucDonVi = ChuanHoaThuMucDonVi(thuMuc, idDonVi);
+                                kq.SoHoSo = string.IsNullOrWhiteSpace(soHoSo)
+                                    ? idHoSo.ToString(CultureInfo.InvariantCulture)
+                                    : soHoSo.Trim();
+                                kq.NgayTao = ngayTao ?? DateTime.Now;
+                                kq.Stt = stt > 0 ? stt : 1;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (SqlException ex) when (ex.Number == 2812)
+            {
+            }
+
+            return kq;
+        }
+
+        private static async Task<ThongTinLuuDgn> LayThongTinLuuDgnAsync(
+            int idHoSoBD,
+            CancellationToken ct)
+        {
+            var kq = new ThongTinLuuDgn
+            {
+                ThuMucDonVi = ChuanHoaThuMucDonVi(null, null),
+                TapBDSo = idHoSoBD.ToString(CultureInfo.InvariantCulture),
+                NgayTao = DateTime.Now
+            };
+
+            try
+            {
+                using (var conn = DbConnectionProvider.GetConnection())
+                {
+                    await conn.OpenAsync(ct).ConfigureAwait(false);
+                    using (var cmd = new SqlCommand(TenSp.LayThongTinLuuDgn, conn)
+                    {
+                        CommandType = CommandType.StoredProcedure,
+                        CommandTimeout = 30
+                    })
+                    {
+                        cmd.Parameters.Add("@idHoSoBD", SqlDbType.Int).Value = idHoSoBD;
+
+                        using (var rd = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false))
+                        {
+                            if (await rd.ReadAsync(ct).ConfigureAwait(false))
+                            {
+                                string? idDonVi = rd["IdDonVi"] == DBNull.Value ? null : rd["IdDonVi"].ToString();
+                                string? thuMuc = rd["ThuMucChuaFile"] == DBNull.Value ? null : rd["ThuMucChuaFile"].ToString();
+                                string? tapBDSo = rd["TapBDSo"] == DBNull.Value ? null : rd["TapBDSo"].ToString();
+                                DateTime? ngayTao = rd["NgayTao"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(rd["NgayTao"], CultureInfo.InvariantCulture);
+
+                                kq.ThuMucDonVi = ChuanHoaThuMucDonVi(thuMuc, idDonVi);
+                                kq.TapBDSo = string.IsNullOrWhiteSpace(tapBDSo)
+                                    ? idHoSoBD.ToString(CultureInfo.InvariantCulture)
+                                    : tapBDSo.Trim();
+                                kq.NgayTao = ngayTao ?? DateTime.Now;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (SqlException ex) when (ex.Number == 2812)
+            {
+            }
+
+            return kq;
         }
 
         public static void KiemTraPdf(string duongDan)
@@ -93,22 +293,48 @@ namespace UI
             public string TuongDoi { get; set; } = string.Empty;
             public string DuongDanDich { get; set; } = string.Empty;
             public string TenGoc { get; set; } = string.Empty;
+            public string Format { get; set; } = FormatPdf;
         }
 
         internal static async Task<FilePdfTamLuu> SaoChepPdfTamAsync(
             int idHoSo,
             string duongDanNguon,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            int? idChiTiet = null)
         {
             if (idHoSo <= 0)
                 throw new ArgumentOutOfRangeException(nameof(idHoSo), "Mã hồ sơ không hợp lệ.");
 
             KiemTraPdf(duongDanNguon);
 
+            ThongTinLuuPdf tt = await LayThongTinLuuPdfAsync(idHoSo, idChiTiet, cancellationToken).ConfigureAwait(false);
+
             Guid guid = Guid.NewGuid();
-            string tenLuu = guid.ToString("D") + ".pdf";
-            string tuongDoi = Path.Combine(idHoSo.ToString(CultureInfo.InvariantCulture), tenLuu);
+            string soHoSoAnToan = LamSachTenDuongDan(tt.SoHoSo, idHoSo.ToString(CultureInfo.InvariantCulture));
+            string thangNam = (tt.NgayTao ?? DateTime.Now).ToString("yyyyMM", CultureInfo.InvariantCulture);
+            string thuMucHoSo = thangNam + "_" + soHoSoAnToan;
+            string dauThoiGian = DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
+            string tenCoBan = "_" + soHoSoAnToan + "_" + tt.Stt.ToString(CultureInfo.InvariantCulture) + "_" + dauThoiGian;
+            string tenLuu = tenCoBan + ".pdf";
+            string tuongDoi = "/" + tt.ThuMucDonVi + "/HOSODATDAI/" + thuMucHoSo + "/" + tenLuu;
             string dich = DuongDanDayDu(tuongDoi);
+
+            int demTrung = 1;
+            while (File.Exists(dich))
+            {
+                tenLuu = tenCoBan + "_" + demTrung.ToString(CultureInfo.InvariantCulture) + ".pdf";
+                tuongDoi = "/" + tt.ThuMucDonVi + "/HOSODATDAI/" + thuMucHoSo + "/" + tenLuu;
+                dich = DuongDanDayDu(tuongDoi);
+                demTrung++;
+            }
+
+            if (tenLuu.Length > 255)
+            {
+                tenLuu = guid.ToString("D") + ".pdf";
+                tuongDoi = "/" + tt.ThuMucDonVi + "/HOSODATDAI/" + thuMucHoSo + "/" + tenLuu;
+                dich = DuongDanDayDu(tuongDoi);
+            }
+
             string tenGoc = Path.GetFileName(duongDanNguon);
             string tenGocCat = tenGoc.Length > 255 ? tenGoc.Substring(0, 255) : tenGoc;
 
@@ -151,6 +377,28 @@ namespace UI
             };
         }
 
+        private static async Task<bool> HoTroGiuFileCuAsync(SqlConnection conn, SqlTransaction tran, CancellationToken ct)
+        {
+            if (_hoTroGiuFileCu == true)
+                return true;
+
+            try
+            {
+                const string sql = "SELECT 1 FROM sys.parameters WHERE object_id = OBJECT_ID(N'dbo.sp_HoSoFile_Them') AND name = N'@giuFileCu'";
+                using (var cmd = new SqlCommand(sql, conn, tran) { CommandTimeout = 15 })
+                {
+                    object? kq = await cmd.ExecuteScalarAsync(ct).ConfigureAwait(false);
+                    bool co = kq != null && kq != DBNull.Value;
+                    if (co) _hoTroGiuFileCu = true;
+                    return co;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         internal static async Task<FileDinhKem> GhiBanGhiFileTrongGiaoDichAsync(
             SqlConnection conn,
             SqlTransaction tran,
@@ -159,8 +407,11 @@ namespace UI
             FilePdfTamLuu fileTam,
             int idUser,
             AutoSign.KetQuaDemTrangMotFile? ketQuaKhoGiay = null,
-            CancellationToken ct = default)
+            CancellationToken ct = default,
+            bool giuFileCu = false)
         {
+            bool truyenGiuFileCu = giuFileCu && await HoTroGiuFileCuAsync(conn, tran, ct).ConfigureAwait(false);
+
             int idFile;
             using (var cmd = new SqlCommand(TenSp.Them, conn, tran)
             {
@@ -170,11 +421,13 @@ namespace UI
             {
                 cmd.Parameters.Add("@fileGuid", SqlDbType.UniqueIdentifier).Value = fileTam.FileGuid;
                 cmd.Parameters.Add("@idChiTiet", SqlDbType.Int).Value = idChiTiet;
-                cmd.Parameters.Add("@format", SqlDbType.VarChar, 50).Value = "pdf";
+                cmd.Parameters.Add("@format", SqlDbType.VarChar, 50).Value = FormatPdf;
                 cmd.Parameters.Add("@location", SqlDbType.NVarChar, 500).Value = fileTam.TuongDoi;
                 cmd.Parameters.Add("@ten", SqlDbType.NVarChar, 255).Value = fileTam.TenLuu;
                 cmd.Parameters.Add("@tenGoc", SqlDbType.NVarChar, 255).Value = fileTam.TenGoc;
                 cmd.Parameters.Add("@user", SqlDbType.Int).Value = idUser;
+                if (truyenGiuFileCu)
+                    cmd.Parameters.Add("@giuFileCu", SqlDbType.Bit).Value = true;
 
                 object? kq = await cmd.ExecuteScalarAsync(ct).ConfigureAwait(false);
                 if (kq == null || kq == DBNull.Value)
@@ -355,7 +608,7 @@ WHERE V.SoLuong > 0;";
                 throw new ArgumentOutOfRangeException(nameof(idHoSo), "Mã hồ sơ không hợp lệ.");
 
             int user = LayIdUserBatBuoc(idUser);
-            FilePdfTamLuu fileTam = await SaoChepPdfTamAsync(idHoSo, duongDanNguon, cancellationToken).ConfigureAwait(false);
+            FilePdfTamLuu fileTam = await SaoChepPdfTamAsync(idHoSo, duongDanNguon, cancellationToken, idChiTiet).ConfigureAwait(false);
 
             try
             {
@@ -368,6 +621,104 @@ WHERE V.SoLuong > 0;";
                 XoaFileTamAnToan(fileTam.DuongDanDich);
                 throw;
             }
+        }
+
+        public async Task<List<FileDinhKem>> ThemNhieuPdfKemKhoGiayAsync(
+            int idChiTiet,
+            int idHoSo,
+            IReadOnlyList<(string DuongDan, AutoSign.KetQuaDemTrangMotFile? KhoGiay)> dsFile,
+            int? idUser = null,
+            CancellationToken cancellationToken = default)
+        {
+            if (idChiTiet <= 0)
+                throw new ArgumentOutOfRangeException(nameof(idChiTiet), "Mã văn bản chi tiết không hợp lệ.");
+            if (idHoSo <= 0)
+                throw new ArgumentOutOfRangeException(nameof(idHoSo), "Mã hồ sơ không hợp lệ.");
+            if (dsFile == null || dsFile.Count == 0)
+                return new List<FileDinhKem>();
+
+            int user = LayIdUserBatBuoc(idUser);
+            var dsTam = new List<(FilePdfTamLuu Tam, AutoSign.KetQuaDemTrangMotFile? KhoGiay)>(dsFile.Count);
+
+            try
+            {
+                foreach (var item in dsFile)
+                {
+                    if (string.IsNullOrWhiteSpace(item.DuongDan)) continue;
+                    FilePdfTamLuu tam = await SaoChepPdfTamAsync(idHoSo, item.DuongDan, cancellationToken, idChiTiet).ConfigureAwait(false);
+                    dsTam.Add((tam, item.KhoGiay));
+                }
+
+                if (dsTam.Count == 0)
+                    return new List<FileDinhKem>();
+
+                return await ChayGiaoDichAsync(async (conn, tran) =>
+                {
+                    var ketQua = new List<FileDinhKem>(dsTam.Count);
+                    foreach (var item in dsTam)
+                    {
+                        FileDinhKem daLuu = await GhiBanGhiFileTrongGiaoDichAsync(
+                            conn, tran, idChiTiet, idHoSo, item.Tam, user, item.KhoGiay, cancellationToken, giuFileCu: true).ConfigureAwait(false);
+                        ketQua.Add(daLuu);
+                    }
+                    return ketQua;
+                }, cancellationToken).ConfigureAwait(false);
+            }
+            catch
+            {
+                foreach (var item in dsTam)
+                    XoaFileTamAnToan(item.Tam.DuongDanDich);
+                throw;
+            }
+        }
+
+        public async Task<Dictionary<int, List<FileDinhKem>>> LayDanhSachFileTheoHoSoAsync(
+            int idHoSo,
+            CancellationToken ct = default)
+        {
+            var ketQua = new Dictionary<int, List<FileDinhKem>>();
+            if (idHoSo <= 0) return ketQua;
+
+            try
+            {
+                using (var conn = await MoKetNoiAsync(ct).ConfigureAwait(false))
+                using (var cmd = new SqlCommand(TenSp.LayTheoHoSo, conn)
+                {
+                    CommandType = CommandType.StoredProcedure,
+                    CommandTimeout = 30
+                })
+                {
+                    cmd.Parameters.Add("@idHS", SqlDbType.BigInt).Value = idHoSo;
+                    using (var rd = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false))
+                    {
+                        while (await rd.ReadAsync(ct).ConfigureAwait(false))
+                        {
+                            int idFile = Convert.ToInt32(rd.GetValue(0), CultureInfo.InvariantCulture);
+                            int idChiTiet = Convert.ToInt32(rd.GetValue(1), CultureInfo.InvariantCulture);
+                            string loc = rd.IsDBNull(2) ? string.Empty : rd.GetString(2);
+                            string tenGoc = rd.IsDBNull(3) ? string.Empty : rd.GetString(3);
+
+                            if (!ketQua.TryGetValue(idChiTiet, out var list))
+                            {
+                                list = new List<FileDinhKem>();
+                                ketQua[idChiTiet] = list;
+                            }
+
+                            list.Add(new FileDinhKem
+                            {
+                                IdFile = idFile,
+                                Location = loc,
+                                TenGoc = tenGoc
+                            });
+                        }
+                    }
+                }
+            }
+            catch (SqlException ex) when (ex.Number == 2812)
+            {
+            }
+
+            return ketQua;
         }
 
         public Task XoaAsync(int idFile, int? idUser = null)
@@ -604,7 +955,7 @@ WHERE V.SoLuong > 0;";
             }
             catch (Exception ex)
             {
-                ThongBao.BaoLoi("Không mở được file PDF.", ex);
+                ThongBao.BaoLoi("Không mở được file.", ex);
             }
         }
 
@@ -625,8 +976,15 @@ WHERE V.SoLuong > 0;";
             if (string.IsNullOrWhiteSpace(duongDan) || !File.Exists(duongDan))
                 throw new FileNotFoundException("Không tìm thấy file đã chọn.");
 
-            if (!string.Equals(Path.GetExtension(duongDan), ".dgn", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Chỉ nhận file bản đồ DGN (.dgn).");
+            string ext = Path.GetExtension(duongDan);
+            if (string.Equals(ext, ".pdf", StringComparison.OrdinalIgnoreCase))
+            {
+                KiemTraPdf(duongDan);
+                return;
+            }
+
+            if (!string.Equals(ext, ".dgn", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Chỉ nhận file bản đồ DGN (.dgn) hoặc PDF (.pdf).");
 
             var fi = new FileInfo(duongDan);
             if (fi.Length == 0)
@@ -635,12 +993,50 @@ WHERE V.SoLuong > 0;";
                 throw new InvalidOperationException("File DGN quá lớn (tối đa " + (DungLuongToiDaDgn / 1024 / 1024) + " MB).");
         }
 
-        public static string? ChonTepDgn(string tieuDe = "Chọn tệp bản đồ DGN")
+        public static List<string> ChonNhieuTepDgn(string tieuDe = "Chọn tệp bản đồ (DGN / PDF)")
+        {
+            var ketQua = new List<string>();
+            var dlg = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = tieuDe,
+                Filter = "Tệp bản đồ (*.dgn;*.pdf)|*.dgn;*.pdf|Tệp bản đồ DGN (*.dgn)|*.dgn|Tệp PDF (*.pdf)|*.pdf",
+                CheckFileExists = true,
+                Multiselect = true
+            };
+
+            if (dlg.ShowDialog() != true || dlg.FileNames == null || dlg.FileNames.Length == 0)
+                return ketQua;
+
+            var loi = new List<string>();
+            foreach (string duongDan in dlg.FileNames)
+            {
+                try
+                {
+                    KiemTraDgn(duongDan);
+                    ketQua.Add(duongDan);
+                }
+                catch (Exception ex)
+                {
+                    loi.Add(Path.GetFileName(duongDan) + ": " + ex.Message);
+                }
+            }
+
+            if (loi.Count > 0)
+            {
+                ThongBao.CanhBao(
+                    "Một số file không hợp lệ đã bị bỏ qua:\n- " + string.Join("\n- ", loi),
+                    "File không hợp lệ");
+            }
+
+            return ketQua;
+        }
+
+        public static string? ChonTepDgn(string tieuDe = "Chọn tệp bản đồ (DGN / PDF)")
         {
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
                 Title = tieuDe,
-                Filter = "Tệp bản đồ DGN (*.dgn)|*.dgn",
+                Filter = "Tệp bản đồ (*.dgn;*.pdf)|*.dgn;*.pdf|Tệp bản đồ DGN (*.dgn)|*.dgn|Tệp PDF (*.pdf)|*.pdf",
                 CheckFileExists = true,
                 Multiselect = false
             };
@@ -655,7 +1051,7 @@ WHERE V.SoLuong > 0;";
             }
             catch (Exception ex)
             {
-                ThongBao.CanhBao(ex.Message, "File DGN không hợp lệ");
+                ThongBao.CanhBao(ex.Message, "File không hợp lệ");
                 return null;
             }
         }
@@ -670,12 +1066,41 @@ WHERE V.SoLuong > 0;";
 
             KiemTraDgn(duongDanNguon);
 
+            ThongTinLuuDgn tt = await LayThongTinLuuDgnAsync(idHoSoBD, cancellationToken).ConfigureAwait(false);
+
             Guid guid = Guid.NewGuid();
-            string tenLuu = guid.ToString("D") + ".dgn";
-            string tuongDoi = Path.Combine("BanDo", idHoSoBD.ToString(CultureInfo.InvariantCulture), tenLuu);
-            string dich = DuongDanDayDu(tuongDoi);
+            string tapSoAnToan = LamSachTenDuongDan(tt.TapBDSo, idHoSoBD.ToString(CultureInfo.InvariantCulture));
+            string thangNam = (tt.NgayTao ?? DateTime.Now).ToString("yyyyMM", CultureInfo.InvariantCulture);
+            string thuMucBanDo = thangNam + "_" + tapSoAnToan;
+
+            string duoi = string.Equals(Path.GetExtension(duongDanNguon), ".pdf", StringComparison.OrdinalIgnoreCase)
+                ? ".pdf"
+                : ".dgn";
+            string dinhDang = duoi == ".pdf" ? FormatPdf : FormatDgn;
+
             string tenGoc = Path.GetFileName(duongDanNguon);
             string tenGocCat = tenGoc.Length > 255 ? tenGoc.Substring(0, 255) : tenGoc;
+            string tenLuu = LamSachTenFile(tenGoc, duoi, guid.ToString("D") + duoi);
+            string tuongDoi = "/" + tt.ThuMucDonVi + "/HOSOBANDO/" + thuMucBanDo + "/" + tenLuu;
+            string dich = DuongDanDayDu(tuongDoi);
+
+            if (File.Exists(dich))
+            {
+                string tenKhongDuoi = Path.GetFileNameWithoutExtension(tenLuu);
+                string dauThoiGian = DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
+                int demTrung = 0;
+                do
+                {
+                    string hauTo = demTrung == 0
+                        ? "_" + dauThoiGian
+                        : "_" + dauThoiGian + "_" + demTrung.ToString(CultureInfo.InvariantCulture);
+                    tenLuu = LamSachTenFile(tenKhongDuoi + hauTo, duoi, guid.ToString("D") + duoi);
+                    tuongDoi = "/" + tt.ThuMucDonVi + "/HOSOBANDO/" + thuMucBanDo + "/" + tenLuu;
+                    dich = DuongDanDayDu(tuongDoi);
+                    demTrung++;
+                }
+                while (File.Exists(dich));
+            }
 
             string? thuMucDich = Path.GetDirectoryName(dich);
             if (!string.IsNullOrWhiteSpace(thuMucDich))
@@ -701,8 +1126,31 @@ WHERE V.SoLuong > 0;";
                 TenLuu = tenLuu,
                 TuongDoi = tuongDoi,
                 DuongDanDich = dich,
-                TenGoc = tenGocCat
+                TenGoc = tenGocCat,
+                Format = dinhDang
             };
+        }
+
+        private static async Task<bool> HoTroGiuFileCuBanDoAsync(SqlConnection conn, SqlTransaction tran, CancellationToken ct)
+        {
+            if (_hoTroGiuFileCuBD == true)
+                return true;
+
+            try
+            {
+                const string sql = "SELECT 1 FROM sys.parameters WHERE object_id = OBJECT_ID(N'dbo.sp_HoSoFileBD_Them') AND name = N'@giuFileCu'";
+                using (var cmd = new SqlCommand(sql, conn, tran) { CommandTimeout = 15 })
+                {
+                    object? kq = await cmd.ExecuteScalarAsync(ct).ConfigureAwait(false);
+                    bool co = kq != null && kq != DBNull.Value;
+                    if (co) _hoTroGiuFileCuBD = true;
+                    return co;
+                }
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         internal static async Task<FileDinhKem> LuuFileBanDoTrongGiaoDichAsync(
@@ -711,8 +1159,11 @@ WHERE V.SoLuong > 0;";
             int idChiTietHSBD,
             FilePdfTamLuu fileTam,
             int idUser,
-            CancellationToken ct = default)
+            CancellationToken ct = default,
+            bool giuFileCu = false)
         {
+            string format = string.IsNullOrWhiteSpace(fileTam.Format) ? FormatDgn : fileTam.Format;
+            bool truyenGiuFileCu = giuFileCu && await HoTroGiuFileCuBanDoAsync(conn, tran, ct).ConfigureAwait(false);
             int idFileBD;
             using (var cmd = new SqlCommand(TenSp.ThemFileBD, conn, tran)
             {
@@ -722,11 +1173,13 @@ WHERE V.SoLuong > 0;";
             {
                 cmd.Parameters.Add("@fileGuid", SqlDbType.UniqueIdentifier).Value = fileTam.FileGuid;
                 cmd.Parameters.Add("@idChiTietHSBD", SqlDbType.Int).Value = idChiTietHSBD;
-                cmd.Parameters.Add("@format", SqlDbType.VarChar, 50).Value = "DGN";
+                cmd.Parameters.Add("@format", SqlDbType.VarChar, 50).Value = format;
                 cmd.Parameters.Add("@location", SqlDbType.NVarChar, 500).Value = fileTam.TuongDoi;
                 cmd.Parameters.Add("@ten", SqlDbType.NVarChar, 255).Value = fileTam.TenLuu;
                 cmd.Parameters.Add("@tenGoc", SqlDbType.NVarChar, 255).Value = fileTam.TenGoc;
                 cmd.Parameters.Add("@idUser", SqlDbType.Int).Value = idUser;
+                if (truyenGiuFileCu)
+                    cmd.Parameters.Add("@giuFileCu", SqlDbType.Bit).Value = true;
 
                 object? kq = await cmd.ExecuteScalarAsync(ct).ConfigureAwait(false);
                 idFileBD = Convert.ToInt32(kq, CultureInfo.InvariantCulture);
@@ -734,9 +1187,9 @@ WHERE V.SoLuong > 0;";
 
             await GhiNhatKyTrongGiaoDichAsync(
                 conn, tran,
-                "Tệp bản đồ DGN", "Đính kèm", "TBLHoSoFileBD",
+                "Tệp bản đồ", "Đính kèm", "TBLHoSoFileBD",
                 idFileBD.ToString(CultureInfo.InvariantCulture),
-                $"Đính kèm file DGN '{fileTam.TenGoc}' cho tờ bản đồ #{idChiTietHSBD}",
+                $"Đính kèm file '{fileTam.TenGoc}' cho tờ bản đồ #{idChiTietHSBD}",
                 idUser).ConfigureAwait(false);
 
             return new FileDinhKem
@@ -793,6 +1246,103 @@ WHERE V.SoLuong > 0;";
                 XoaFileTamAnToan(fileTam.DuongDanDich);
                 throw;
             }
+        }
+
+        public async Task<List<FileDinhKem>> ThemNhieuFileBanDoAsync(
+            int idChiTietHSBD,
+            int idHoSoBD,
+            IReadOnlyList<string> dsDuongDan,
+            int? idUser,
+            CancellationToken ct = default)
+        {
+            if (idChiTietHSBD <= 0)
+                throw new ArgumentOutOfRangeException(nameof(idChiTietHSBD), "Mã tờ bản đồ không hợp lệ.");
+            if (idHoSoBD <= 0)
+                throw new ArgumentOutOfRangeException(nameof(idHoSoBD), "Mã hồ sơ bản đồ không hợp lệ.");
+            if (dsDuongDan == null || dsDuongDan.Count == 0)
+                return new List<FileDinhKem>();
+
+            int userThuc = LayIdUserBatBuoc(LayIdUserThaoTac(idUser));
+            var dsTam = new List<FilePdfTamLuu>(dsDuongDan.Count);
+            try
+            {
+                foreach (string duongDan in dsDuongDan)
+                {
+                    if (string.IsNullOrWhiteSpace(duongDan)) continue;
+                    FilePdfTamLuu tam = await SaoChepDgnTamAsync(idHoSoBD, duongDan, ct).ConfigureAwait(false);
+                    dsTam.Add(tam);
+                }
+
+                if (dsTam.Count == 0)
+                    return new List<FileDinhKem>();
+
+                return await ChayGiaoDichAsync(async (conn, tran) =>
+                {
+                    var ketQua = new List<FileDinhKem>(dsTam.Count);
+                    foreach (FilePdfTamLuu tam in dsTam)
+                    {
+                        FileDinhKem daLuu = await LuuFileBanDoTrongGiaoDichAsync(
+                            conn, tran, idChiTietHSBD, tam, userThuc, ct, giuFileCu: true).ConfigureAwait(false);
+                        ketQua.Add(daLuu);
+                    }
+                    return ketQua;
+                }, ct).ConfigureAwait(false);
+            }
+            catch
+            {
+                foreach (FilePdfTamLuu tam in dsTam)
+                    XoaFileTamAnToan(tam.DuongDanDich);
+                throw;
+            }
+        }
+
+        public async Task<Dictionary<int, List<FileDinhKem>>> LayDanhSachFileBanDoTheoHoSoAsync(
+            int idHoSoBD,
+            CancellationToken ct = default)
+        {
+            var ketQua = new Dictionary<int, List<FileDinhKem>>();
+            if (idHoSoBD <= 0) return ketQua;
+
+            try
+            {
+                using (var conn = await MoKetNoiAsync(ct).ConfigureAwait(false))
+                using (var cmd = new SqlCommand(TenSp.LayFileBDTheoHoSo, conn)
+                {
+                    CommandType = CommandType.StoredProcedure,
+                    CommandTimeout = 30
+                })
+                {
+                    cmd.Parameters.Add("@idHS", SqlDbType.Int).Value = idHoSoBD;
+                    using (var rd = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false))
+                    {
+                        while (await rd.ReadAsync(ct).ConfigureAwait(false))
+                        {
+                            int idFile = Convert.ToInt32(rd.GetValue(0), CultureInfo.InvariantCulture);
+                            int idChiTiet = Convert.ToInt32(rd.GetValue(1), CultureInfo.InvariantCulture);
+                            string loc = rd.IsDBNull(2) ? string.Empty : rd.GetString(2);
+                            string tenGoc = rd.IsDBNull(3) ? string.Empty : rd.GetString(3);
+
+                            if (!ketQua.TryGetValue(idChiTiet, out var list))
+                            {
+                                list = new List<FileDinhKem>();
+                                ketQua[idChiTiet] = list;
+                            }
+
+                            list.Add(new FileDinhKem
+                            {
+                                IdFile = idFile,
+                                Location = loc,
+                                TenGoc = tenGoc
+                            });
+                        }
+                    }
+                }
+            }
+            catch (SqlException ex) when (ex.Number == 2812)
+            {
+            }
+
+            return ketQua;
         }
 
         public Task XoaFileBanDoAsync(int idFileBD, int? idUserXoa = null)
